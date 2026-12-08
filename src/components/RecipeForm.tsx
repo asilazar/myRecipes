@@ -1,12 +1,22 @@
 import type { Recipe } from "@/lib/recipes";
+import type { Ingredient, RecipeIngredient } from "@/lib/ingredients";
+import CostedItemsEditor from "./CostedItemsEditor";
 
 type Props = {
   action: (formData: FormData) => void | Promise<void>;
   initial?: Recipe;
+  initialRecipeIngredients?: RecipeIngredient[];
+  ingredients: Ingredient[];
   submitLabel: string;
 };
 
-export default function RecipeForm({ action, initial, submitLabel }: Props) {
+export default function RecipeForm({
+  action,
+  initial,
+  initialRecipeIngredients,
+  ingredients,
+  submitLabel,
+}: Props) {
   return (
     <form action={action} className="space-y-5 max-w-2xl">
       <Field label="Title" required>
@@ -49,7 +59,7 @@ export default function RecipeForm({ action, initial, submitLabel }: Props) {
         />
       </Field>
 
-      <Field label="Ingredients">
+      <Field label="Ingredients (free text)">
         <textarea
           name="ingredients"
           rows={8}
@@ -58,6 +68,16 @@ export default function RecipeForm({ action, initial, submitLabel }: Props) {
           placeholder={"2 eggs\n1 onion, diced\n..."}
         />
       </Field>
+
+      <div>
+        <span className="block text-sm font-medium mb-2">
+          Costed ingredients (for price calculation)
+        </span>
+        <CostedItemsEditor
+          ingredients={ingredients}
+          initial={initialRecipeIngredients}
+        />
+      </div>
 
       <Field label="Instructions">
         <textarea

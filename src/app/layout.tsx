@@ -31,13 +31,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               myRecipes
             </Link>
             <nav className="flex items-center gap-4 text-sm">
-              <Link href="/" className="hover:underline">All</Link>
+              <Link href="/" className="hover:underline">Recipes</Link>
               <Link href="/?fav=1" className="hover:underline">Favorites</Link>
+              <Link href="/ingredients" className="hover:underline">Ingredients</Link>
+              <Link href="/settings" className="hover:underline">Settings</Link>
               <Link
                 href="/recipes/new"
                 className="rounded-md bg-neutral-900 text-white px-3 py-1.5 hover:bg-neutral-700"
               >
-                + New recipe
+                + New
               </Link>
             </nav>
           </div>

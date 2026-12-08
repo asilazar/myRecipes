@@ -4,6 +4,12 @@ import { notFound } from "next/navigation";
 import { supabase, photoUrl } from "@/lib/supabase";
 import { formatCookTime, type Recipe } from "@/lib/recipes";
 import { deleteRecipe, toggleFavorite } from "@/app/actions";
+import { getSettings } from "@/lib/settings";
+import {
+  formatMoney,
+  type Ingredient,
+  type RecipeIngredient,
+} from "@/lib/ingredients";
 
 export default async function RecipeDetailPage({
   params,
@@ -11,14 +17,21 @@ export default async function RecipeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { data, error } = await supabase
-    .from("recipes")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  const [recipeRes, itemsRes, settings] = await Promise.all([
+    supabase.from("recipes").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("recipe_ingredients")
+      .select("*, ingredient:ingredients(*)")
+      .eq("recipe_id", id)
+      .order("position"),
+    getSettings(),
+  ]);
 
-  if (error || !data) notFound();
-  const recipe = data as Recipe;
+  if (recipeRes.error || !recipeRes.data) notFound();
+  const recipe = recipeRes.data as Recipe;
+  const items = (itemsRes.data ?? []) as (RecipeIngredient & {
+    ingredient: Ingredient | null;
+  })[];
 
   const toggle = async () => {
     "use server";
@@ -28,6 +41,20 @@ export default async function RecipeDetailPage({
     "use server";
     await deleteRecipe(recipe.id);
   };
+
+  const ingredientsTotalCents = items.reduce((sum, it) => {
+    const unit = it.ingredient?.unit_price_cents ?? 0;
+    return sum + Math.round(unit * Number(it.quantity));
+  }, 0);
+  const laborCents = recipe.cook_time_minutes
+    ? Math.round((recipe.cook_time_minutes / 60) * settings.hourly_rate_cents)
+    : 0;
+  const totalCents = ingredientsTotalCents + laborCents;
+  const perServingCents =
+    recipe.servings && recipe.servings > 0
+      ? Math.round(totalCents / recipe.servings)
+      : null;
+  const hasCosting = items.length > 0 || laborCents > 0;
 
   return (
     <article className="max-w-3xl">
@@ -91,6 +118,87 @@ export default async function RecipeDetailPage({
             priority
           />
         </div>
+      )}
+
+      {hasCosting && (
+        <section className="mb-8 rounded-lg border border-neutral-200 bg-white p-5">
+          <h2 className="text-lg font-semibold mb-3">Cost breakdown</h2>
+          {items.length > 0 && (
+            <table className="w-full text-sm mb-3">
+              <thead className="text-left text-neutral-500">
+                <tr>
+                  <th className="pb-2 font-medium">Ingredient</th>
+                  <th className="pb-2 font-medium text-right">Qty</th>
+                  <th className="pb-2 font-medium text-right">Unit price</th>
+                  <th className="pb-2 font-medium text-right">Line total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((it) => {
+                  const unit = it.ingredient?.unit_price_cents ?? 0;
+                  const lineCents = Math.round(unit * Number(it.quantity));
+                  return (
+                    <tr key={it.id} className="border-t border-neutral-100">
+                      <td className="py-1.5">
+                        {it.ingredient?.name ?? "(deleted)"}
+                        {it.notes && (
+                          <span className="text-xs text-neutral-500 ml-2">
+                            {it.notes}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-1.5 text-right tabular-nums">
+                        {Number(it.quantity)} {it.ingredient?.unit}
+                      </td>
+                      <td className="py-1.5 text-right tabular-nums">
+                        {formatMoney(unit, settings.currency)}
+                      </td>
+                      <td className="py-1.5 text-right tabular-nums">
+                        {formatMoney(lineCents, settings.currency)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <dl className="space-y-1 text-sm border-t border-neutral-200 pt-3">
+            <div className="flex justify-between">
+              <dt className="text-neutral-600">Ingredients</dt>
+              <dd className="tabular-nums">
+                {formatMoney(ingredientsTotalCents, settings.currency)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-neutral-600">
+                My time{" "}
+                {recipe.cook_time_minutes
+                  ? `(${recipe.cook_time_minutes} min @ ${formatMoney(
+                      settings.hourly_rate_cents,
+                      settings.currency
+                    )}/h)`
+                  : ""}
+              </dt>
+              <dd className="tabular-nums">
+                {formatMoney(laborCents, settings.currency)}
+              </dd>
+            </div>
+            <div className="flex justify-between font-semibold border-t border-neutral-200 pt-2 mt-2">
+              <dt>Total</dt>
+              <dd className="tabular-nums">
+                {formatMoney(totalCents, settings.currency)}
+              </dd>
+            </div>
+            {perServingCents !== null && (
+              <div className="flex justify-between text-neutral-600">
+                <dt>Per serving</dt>
+                <dd className="tabular-nums">
+                  {formatMoney(perServingCents, settings.currency)}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
       )}
 
       <div className="grid md:grid-cols-[1fr_2fr] gap-8">
