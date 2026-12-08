@@ -1,0 +1,100 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { supabase, PHOTO_BUCKET } from "@/lib/supabase";
+import { parseTags, type RecipeInput } from "@/lib/recipes";
+
+function parseIntOrNull(v: FormDataEntryValue | null): number | null {
+  if (v == null || v === "") return null;
+  const n = parseInt(String(v), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function uploadPhoto(file: File, recipeId: string): Promise<string | null> {
+  if (!file || file.size === 0) return null;
+  const ext = file.name.includes(".") ? file.name.split(".").pop() : "jpg";
+  const path = `${recipeId}/${Date.now()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(PHOTO_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(`Photo upload failed: ${error.message}`);
+  return path;
+}
+
+function readRecipeForm(formData: FormData): Omit<RecipeInput, "photo_path"> {
+  return {
+    title: String(formData.get("title") ?? "").trim(),
+    ingredients: String(formData.get("ingredients") ?? ""),
+    instructions: String(formData.get("instructions") ?? ""),
+    servings: parseIntOrNull(formData.get("servings")),
+    cook_time_minutes: parseIntOrNull(formData.get("cook_time_minutes")),
+    tags: parseTags(String(formData.get("tags") ?? "")),
+    is_favorite: formData.get("is_favorite") === "on",
+  };
+}
+
+export async function createRecipe(formData: FormData): Promise<void> {
+  const base = readRecipeForm(formData);
+  if (!base.title) throw new Error("Title is required");
+
+  const { data: created, error } = await supabase
+    .from("recipes")
+    .insert({ ...base, photo_path: null })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+
+  const photo = formData.get("photo") as File | null;
+  if (photo && photo.size > 0) {
+    const path = await uploadPhoto(photo, created.id);
+    await supabase.from("recipes").update({ photo_path: path }).eq("id", created.id);
+  }
+
+  revalidatePath("/");
+  redirect(`/recipes/${created.id}`);
+}
+
+export async function updateRecipe(id: string, formData: FormData): Promise<void> {
+  const base = readRecipeForm(formData);
+  if (!base.title) throw new Error("Title is required");
+
+  let photo_path: string | undefined;
+  const photo = formData.get("photo") as File | null;
+  if (photo && photo.size > 0) {
+    photo_path = (await uploadPhoto(photo, id)) ?? undefined;
+  }
+
+  const payload: Partial<RecipeInput> = { ...base };
+  if (photo_path !== undefined) payload.photo_path = photo_path;
+
+  const { error } = await supabase.from("recipes").update(payload).eq("id", id);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/");
+  revalidatePath(`/recipes/${id}`);
+  redirect(`/recipes/${id}`);
+}
+
+export async function deleteRecipe(id: string): Promise<void> {
+  const { error } = await supabase.from("recipes").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+
+  const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(id);
+  if (files && files.length > 0) {
+    await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${id}/${f.name}`));
+  }
+
+  revalidatePath("/");
+  redirect("/");
+}
+
+export async function toggleFavorite(id: string, next: boolean): Promise<void> {
+  const { error } = await supabase
+    .from("recipes")
+    .update({ is_favorite: next })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath(`/recipes/${id}`);
+}
