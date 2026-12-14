@@ -12,6 +12,25 @@ import {
 } from "@/lib/ingredients";
 import { getLang } from "@/lib/lang";
 import { ingredientName, t, unitLabel } from "@/lib/i18n";
+import Icon from "@/components/Icon";
+
+// Free text split into one entry per non-empty line.
+function lines(text: string | null | undefined): string[] {
+  return (text ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+// Drop numbering the cook typed ("1.", "2)", "Step 3:", "שלב 4 -"), since the page numbers the steps.
+function stripStepNumber(line: string): string {
+  return line.replace(/^(?:(?:step|שלב)\s*)?\d+\s*[.):\-–]?\s+/i, "") || line;
+}
+
+// Drop a bullet the cook typed ("-", "*", "•").
+function stripBullet(line: string): string {
+  return line.replace(/^[-*•·]\s+/, "") || line;
+}
 
 export default async function RecipeDetailPage({
   params,
@@ -60,165 +79,223 @@ export default async function RecipeDetailPage({
       : null;
   const hasCosting = items.length > 0 || laborCents > 0;
 
-  return (
-    <article className="max-w-3xl">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <h1 className="text-3xl font-semibold tracking-tight" dir="auto">{recipe.title}</h1>
-        <div className="flex items-center gap-2 shrink-0">
-          <form action={toggle}>
-            <button
-              type="submit"
-              className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-50"
-              title={recipe.is_favorite ? tr.removeFromFavorites : tr.addToFavorites}
-            >
-              {recipe.is_favorite ? tr.favoriteOn : tr.favoriteOff}
-            </button>
-          </form>
-          <Link
-            href={`/recipes/${recipe.id}/edit`}
-            className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-50"
-          >
-            {tr.edit}
-          </Link>
-          <form action={remove}>
-            <button
-              type="submit"
-              className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
-            >
-              {tr.delete}
-            </button>
-          </form>
-        </div>
-      </div>
+  const time = formatCookTime(recipe.cook_time_minutes, lang);
+  const ingredientLines = lines(recipe.ingredients).map(stripBullet);
+  const steps = lines(recipe.instructions).map(stripStepNumber);
 
-      <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-neutral-600">
-        {formatCookTime(recipe.cook_time_minutes, lang) && (
-          <span>⏱ {formatCookTime(recipe.cook_time_minutes, lang)}</span>
-        )}
-        {recipe.servings && <span>🍽 {tr.serves(recipe.servings)}</span>}
-        {recipe.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {recipe.tags.map((t) => (
-              <Link
-                key={t}
-                href={`/?tag=${encodeURIComponent(t)}`}
-                className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
-                dir="auto"
-              >
-                {t}
-              </Link>
-            ))}
+  return (
+    <article className="mx-auto max-w-5xl">
+      <div className="-mx-4 md:mx-0">
+        {recipe.photo_path ? (
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 md:aspect-[21/9] md:rounded-3xl">
+            <Image
+              src={photoUrl(recipe.photo_path)!}
+              alt={recipe.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              priority
+            />
+          </div>
+        ) : (
+          <div className="flex aspect-[3/1] w-full items-center justify-center bg-brand-50 text-brand-600/50 md:rounded-3xl">
+            <Icon name="chef" className="h-12 w-12" />
           </div>
         )}
       </div>
 
-      {recipe.photo_path && (
-        <div className="relative w-full aspect-[16/9] mb-8 rounded-lg overflow-hidden bg-neutral-100">
-          <Image
-            src={photoUrl(recipe.photo_path)!}
-            alt={recipe.title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 1024px) 100vw, 768px"
-            priority
-          />
+      <div className="relative z-10 -mt-6 rounded-t-3xl bg-cream pt-5 md:mt-6 md:rounded-none md:pt-0">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <h1 className="text-2xl font-semibold leading-tight tracking-tight md:text-4xl" dir="auto">
+            {recipe.title}
+          </h1>
+          <div className="flex shrink-0 items-center gap-2">
+            <form action={toggle}>
+              <button
+                type="submit"
+                title={recipe.is_favorite ? tr.removeFromFavorites : tr.addToFavorites}
+                aria-label={recipe.is_favorite ? tr.removeFromFavorites : tr.addToFavorites}
+                className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-colors ${
+                  recipe.is_favorite
+                    ? "bg-amber-50 text-amber-500 ring-amber-200"
+                    : "bg-white text-stone-500 ring-stone-200 hover:bg-stone-50"
+                }`}
+              >
+                <Icon name="star" className="h-5 w-5" filled={recipe.is_favorite} />
+              </button>
+            </form>
+            <Link href={`/recipes/${recipe.id}/edit`} className="btn-secondary">
+              <Icon name="edit" className="h-4 w-4" />
+              {tr.edit}
+            </Link>
+            <form action={remove}>
+              <button
+                type="submit"
+                title={tr.delete}
+                aria-label={tr.delete}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50"
+              >
+                <Icon name="trash" className="h-5 w-5" />
+              </button>
+            </form>
+          </div>
         </div>
-      )}
 
-      {hasCosting && (
-        <section className="mb-8 rounded-lg border border-neutral-200 bg-white p-5">
-          <h2 className="text-lg font-semibold mb-3">{tr.costBreakdown}</h2>
-          {items.length > 0 && (
-            <table className="w-full text-sm mb-3">
-              <thead className="text-start text-neutral-500">
-                <tr>
-                  <th className="pb-2 font-medium text-start">{tr.ingredient}</th>
-                  <th className="pb-2 font-medium text-end">{tr.qty}</th>
-                  <th className="pb-2 font-medium text-end">{tr.unitPrice}</th>
-                  <th className="pb-2 font-medium text-end">{tr.lineTotal}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((it) => {
-                  const unit = it.ingredient?.unit_price_cents ?? 0;
-                  const lineCents = Math.round(unit * Number(it.quantity));
-                  return (
-                    <tr key={it.id} className="border-t border-neutral-100">
-                      <td className="py-1.5">
-                        {it.ingredient ? ingredientName(it.ingredient, lang) : tr.deleted}
-                        {it.notes && (
-                          <span className="text-xs text-neutral-500 ms-2" dir="auto">
-                            {it.notes}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-1.5 text-end tabular-nums">
-                        {Number(it.quantity)} {unitLabel(it.ingredient?.unit, lang)}
-                      </td>
-                      <td className="py-1.5 text-end tabular-nums">
-                        {formatMoney(unit, settings.currency)}
-                      </td>
-                      <td className="py-1.5 text-end tabular-nums">
-                        {formatMoney(lineCents, settings.currency)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {time && (
+            <span className="chip gap-1.5 bg-white ring-1 ring-stone-200">
+              <Icon name="clock" className="h-4 w-4 text-brand-600" />
+              {time}
+            </span>
           )}
-          <dl className="space-y-1 text-sm border-t border-neutral-200 pt-3">
-            <div className="flex justify-between">
-              <dt className="text-neutral-600">{tr.ingredients}</dt>
-              <dd className="tabular-nums">
-                {formatMoney(ingredientsTotalCents, settings.currency)}
-              </dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-neutral-600">
-                {tr.myTime}{" "}
-                {recipe.cook_time_minutes
-                  ? tr.myTimeDetail(
-                      recipe.cook_time_minutes,
-                      formatMoney(settings.hourly_rate_cents, settings.currency)
-                    )
-                  : ""}
-              </dt>
-              <dd className="tabular-nums">
-                {formatMoney(laborCents, settings.currency)}
-              </dd>
-            </div>
-            <div className="flex justify-between font-semibold border-t border-neutral-200 pt-2 mt-2">
-              <dt>{tr.total}</dt>
-              <dd className="tabular-nums">
-                {formatMoney(totalCents, settings.currency)}
-              </dd>
-            </div>
-            {perServingCents !== null && (
-              <div className="flex justify-between text-neutral-600">
-                <dt>{tr.perServing}</dt>
-                <dd className="tabular-nums">
-                  {formatMoney(perServingCents, settings.currency)}
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
-      )}
+          {recipe.servings && (
+            <span className="chip gap-1.5 bg-white ring-1 ring-stone-200">
+              <Icon name="users" className="h-4 w-4 text-brand-600" />
+              {tr.serves(recipe.servings)}
+            </span>
+          )}
+          {perServingCents !== null && hasCosting && (
+            <span className="chip gap-1.5 bg-white ring-1 ring-stone-200">
+              <Icon name="coin" className="h-4 w-4 text-brand-600" />
+              {formatMoney(perServingCents, settings.currency)} {tr.perServing}
+            </span>
+          )}
+          {recipe.tags.map((tg) => (
+            <Link
+              key={tg}
+              href={`/?tag=${encodeURIComponent(tg)}`}
+              className="chip bg-brand-50 text-brand-700 hover:bg-brand-100"
+              dir="auto"
+            >
+              {tg}
+            </Link>
+          ))}
+        </div>
 
-      <div className="grid md:grid-cols-[1fr_2fr] gap-8">
-        <section>
-          <h2 className="text-lg font-semibold mb-3">{tr.ingredients}</h2>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dir="auto">
-            {recipe.ingredients || "—"}
-          </pre>
-        </section>
-        <section>
-          <h2 className="text-lg font-semibold mb-3">{tr.instructions}</h2>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dir="auto">
-            {recipe.instructions || "—"}
-          </pre>
-        </section>
+        <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8">
+          <section className="card p-5 md:sticky md:top-24 md:self-start">
+            <h2 className="mb-3 text-lg font-semibold">{tr.ingredients}</h2>
+            {ingredientLines.length > 0 ? (
+              <ul className="space-y-2 text-[15px] leading-relaxed">
+                {ingredientLines.map((l, n) => (
+                  <li key={n} className="flex gap-3" dir="auto">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                    <span>{l}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-stone-500">—</p>
+            )}
+          </section>
+
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">{tr.instructions}</h2>
+            {steps.length > 0 ? (
+              <ol className="space-y-4">
+                {steps.map((step, n) => (
+                  <li key={n} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-medium text-white tabular-nums">
+                      {n + 1}
+                    </span>
+                    <p className="pt-0.5 text-[15px] leading-relaxed" dir="auto">
+                      {step}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-stone-500">—</p>
+            )}
+          </section>
+        </div>
+
+        {hasCosting && (
+          <details className="card group mt-6 p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+              <span className="text-lg font-semibold">{tr.costBreakdown}</span>
+              <span className="flex items-center gap-2 text-sm text-stone-600">
+                <span className="tabular-nums">{formatMoney(totalCents, settings.currency)}</span>
+                <Icon name="chevronDown" className="h-5 w-5 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+            <div className="mt-4">
+              {items.length > 0 && (
+                <div className="-mx-5 mb-3 overflow-x-auto px-5">
+                  <table className="w-full min-w-[28rem] text-sm">
+                    <thead className="text-stone-500">
+                      <tr>
+                        <th className="pb-2 text-start font-medium">{tr.ingredient}</th>
+                        <th className="pb-2 text-end font-medium">{tr.qty}</th>
+                        <th className="pb-2 text-end font-medium">{tr.unitPrice}</th>
+                        <th className="pb-2 text-end font-medium">{tr.lineTotal}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((it) => {
+                        const unit = it.ingredient?.unit_price_cents ?? 0;
+                        const lineCents = Math.round(unit * Number(it.quantity));
+                        return (
+                          <tr key={it.id} className="border-t border-stone-100">
+                            <td className="py-1.5">
+                              {it.ingredient ? ingredientName(it.ingredient, lang) : tr.deleted}
+                              {it.notes && (
+                                <span className="ms-2 text-xs text-stone-500" dir="auto">
+                                  {it.notes}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-1.5 text-end tabular-nums">
+                              {Number(it.quantity)} {unitLabel(it.ingredient?.unit, lang)}
+                            </td>
+                            <td className="py-1.5 text-end tabular-nums">
+                              {formatMoney(unit, settings.currency)}
+                            </td>
+                            <td className="py-1.5 text-end tabular-nums">
+                              {formatMoney(lineCents, settings.currency)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <dl className="space-y-1 border-t border-stone-200 pt-3 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-stone-600">{tr.ingredients}</dt>
+                  <dd className="tabular-nums">
+                    {formatMoney(ingredientsTotalCents, settings.currency)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-stone-600">
+                    {tr.myTime}{" "}
+                    {recipe.cook_time_minutes
+                      ? tr.myTimeDetail(
+                          recipe.cook_time_minutes,
+                          formatMoney(settings.hourly_rate_cents, settings.currency)
+                        )
+                      : ""}
+                  </dt>
+                  <dd className="tabular-nums">{formatMoney(laborCents, settings.currency)}</dd>
+                </div>
+                <div className="mt-2 flex justify-between border-t border-stone-200 pt-2 font-semibold">
+                  <dt>{tr.total}</dt>
+                  <dd className="tabular-nums">{formatMoney(totalCents, settings.currency)}</dd>
+                </div>
+                {perServingCents !== null && (
+                  <div className="flex justify-between text-stone-600">
+                    <dt>{tr.perServing}</dt>
+                    <dd className="tabular-nums">
+                      {formatMoney(perServingCents, settings.currency)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </details>
+        )}
       </div>
     </article>
   );

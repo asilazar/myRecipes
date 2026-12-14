@@ -21,6 +21,9 @@ const en = {
   navIngredients: "Ingredients",
   navSettings: "Settings",
   navNew: "+ New",
+  navNewShort: "New",
+  allTags: "All",
+  recipeCount: (n: number) => (n === 1 ? "1 recipe" : `${n} recipes`),
   switchTo: "עברית",
   switchToTitle: "החלפה לעברית",
 
@@ -115,6 +118,9 @@ const he: Dict = {
   navIngredients: "מצרכים",
   navSettings: "הגדרות",
   navNew: "+ חדש",
+  navNewShort: "חדש",
+  allTags: "הכול",
+  recipeCount: (n: number) => (n === 1 ? "מתכון אחד" : `${n} מתכונים`),
   switchTo: "English",
   switchToTitle: "Switch to English",
 

@@ -44,14 +44,14 @@ export default async function SettingsPage() {
             defaultValue={(settings.hourly_rate_cents / 100).toFixed(2)}
             className="input"
           />
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-xs text-stone-500 mt-1">
             {tr.hourlyRateHelp}
           </p>
         </label>
 
         <button
           type="submit"
-          className="rounded-md bg-neutral-900 text-white px-5 py-2 text-sm hover:bg-neutral-700"
+          className="btn-primary"
         >
           {tr.saveSettings}
         </button>

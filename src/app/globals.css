@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --bg: #fafaf7;
-  --fg: #1a1a1a;
+  --bg: #faf8f4;
+  --fg: #1c1917;
 }
 
 html, body {
@@ -12,6 +12,25 @@ html, body {
   color: var(--fg);
 }
 
-.input {
-  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent;
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700 transition-colors;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-50 transition-colors;
+  }
+  .chip {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-sm transition-colors;
+  }
+  .card {
+    @apply rounded-2xl bg-white ring-1 ring-stone-200;
+  }
+}
+
+/* Room for the phone tab bar and the iPhone home indicator. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }
