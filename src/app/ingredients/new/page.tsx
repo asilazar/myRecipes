@@ -2,8 +2,11 @@ import IngredientForm from "@/components/IngredientForm";
 import { createIngredient } from "../actions";
 import { getSettings } from "@/lib/settings";
 import { currencySymbol } from "@/lib/ingredients";
+import { connection } from "next/server";
 
 export default async function NewIngredientPage() {
+  // Read the database on every visit, so changes made outside the site show up.
+  await connection();
   const settings = await getSettings();
   return (
     <div>

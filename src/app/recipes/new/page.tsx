@@ -2,8 +2,11 @@ import { createRecipe } from "@/app/actions";
 import RecipeForm from "@/components/RecipeForm";
 import { supabase } from "@/lib/supabase";
 import type { Ingredient } from "@/lib/ingredients";
+import { connection } from "next/server";
 
 export default async function NewRecipePage() {
+  // Read the database on every visit, so changes made outside the site show up.
+  await connection();
   const { data } = await supabase.from("ingredients").select("*").order("name");
   const ingredients: Ingredient[] = data ?? [];
   return (

@@ -3,8 +3,11 @@ import { supabase } from "@/lib/supabase";
 import { formatMoney, type Ingredient } from "@/lib/ingredients";
 import { getSettings } from "@/lib/settings";
 import { deleteIngredient } from "./actions";
+import { connection } from "next/server";
 
 export default async function IngredientsPage() {
+  // Read the database on every visit, so changes made outside the site show up.
+  await connection();
   const settings = await getSettings();
   const { data, error } = await supabase
     .from("ingredients")
