@@ -91,7 +91,7 @@ export default function IngredientForm({
       <div className="flex gap-3 pt-2">
         <button
           type="submit"
-          className="rounded-md bg-neutral-900 text-white px-5 py-2 text-sm hover:bg-neutral-700"
+          className="btn-primary"
         >
           {submitLabel}
         </button>

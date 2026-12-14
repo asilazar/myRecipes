@@ -5,6 +5,7 @@ import type { Recipe } from "@/lib/recipes";
 import { formatCookTime } from "@/lib/recipes";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import Icon from "@/components/Icon";
 
 type SearchParams = { q?: string; fav?: string; tag?: string };
 
@@ -25,100 +26,173 @@ export default async function HomePage({
   if (favOnly) query = query.eq("is_favorite", true);
   if (tag) query = query.contains("tags", [tag]);
 
-  const { data, error } = await query;
+  const [{ data, error }, tagsRes] = await Promise.all([
+    query,
+    supabase.from("recipes").select("tags"),
+  ]);
   const recipes: Recipe[] = error ? [] : (data ?? []);
+
+  // Every tag in use, most used first, for the chips under the search box.
+  const tagCounts = new Map<string, number>();
+  for (const row of (tagsRes.data ?? []) as { tags: string[] | null }[]) {
+    for (const tg of row.tags ?? []) tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1);
+  }
+  const allTags = [...tagCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang))
+    .map(([tg]) => tg);
+
+  const hrefFor = (nextTag: string) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (favOnly) p.set("fav", "1");
+    if (nextTag) p.set("tag", nextTag);
+    const qs = p.toString();
+    return qs ? `/?${qs}` : "/";
+  };
 
   return (
     <div>
-      <form className="mb-6 flex gap-2" action="/" method="get">
-        <input
-          type="text"
-          name="q"
-          defaultValue={q}
-          placeholder={tr.searchPlaceholder}
-          dir="auto"
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm bg-white"
-        />
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            {favOnly ? tr.navFavorites : tr.navRecipes}
+          </h1>
+          {!error && (
+            <p className="mt-0.5 text-sm text-stone-500">{tr.recipeCount(recipes.length)}</p>
+          )}
+        </div>
+      </div>
+
+      <form className="mb-3" action="/" method="get" role="search">
+        <label className="relative block">
+          <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-4 text-stone-400">
+            <Icon name="search" className="h-5 w-5" />
+          </span>
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder={tr.searchPlaceholder}
+            aria-label={tr.search}
+            dir="auto"
+            className="w-full rounded-full border border-stone-200 bg-white py-3 pe-4 ps-11 text-sm shadow-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </label>
         {favOnly && <input type="hidden" name="fav" value="1" />}
-        <button
-          type="submit"
-          className="rounded-md bg-neutral-900 text-white px-4 py-2 text-sm hover:bg-neutral-700"
-        >
-          {tr.search}
-        </button>
+        {tag && <input type="hidden" name="tag" value={tag} />}
       </form>
 
+      {allTags.length > 0 && (
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+          <Link
+            href={hrefFor("")}
+            className={`chip ${!tag ? "bg-brand-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"}`}
+          >
+            {tr.allTags}
+          </Link>
+          {allTags.map((tg) => (
+            <Link
+              key={tg}
+              href={hrefFor(tg === tag ? "" : tg)}
+              dir="auto"
+              className={`chip ${tg === tag ? "bg-brand-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"}`}
+            >
+              {tg}
+            </Link>
+          ))}
+        </div>
+      )}
+
       {error && (
-        <div className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800 mb-6">
+        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {tr.errorLoadingRecipes} {error.message}
         </div>
       )}
 
       {recipes.length === 0 ? (
-        <div className="rounded-md border border-dashed border-neutral-300 p-12 text-center">
-          <p className="text-neutral-600">
-            {q || favOnly || tag
-              ? tr.noRecipesMatch
-              : tr.noRecipesYet}
+        <div className="card flex flex-col items-center p-10 text-center">
+          <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+            <Icon name="chef" className="h-7 w-7" />
+          </span>
+          <p className="text-stone-600">
+            {q || favOnly || tag ? tr.noRecipesMatch : tr.noRecipesYet}
           </p>
-          <Link
-            href="/recipes/new"
-            className="mt-4 inline-block rounded-md bg-neutral-900 text-white px-4 py-2 text-sm hover:bg-neutral-700"
-          >
+          <Link href="/recipes/new" className="btn-primary mt-4">
             {tr.addFirstRecipe}
           </Link>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {recipes.map((r) => (
-            <li
-              key={r.id}
-              className="rounded-lg border border-neutral-200 bg-white overflow-hidden hover:shadow-md transition-shadow"
-            >
-              <Link href={`/recipes/${r.id}`} className="block">
-                {r.photo_path ? (
-                  <div className="relative w-full aspect-[4/3] bg-neutral-100">
-                    <Image
-                      src={photoUrl(r.photo_path)!}
-                      alt={r.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-full aspect-[4/3] bg-gradient-to-br from-neutral-100 to-neutral-200 flex items-center justify-center">
-                    <span className="text-neutral-400 text-sm">{tr.noPhoto}</span>
-                  </div>
-                )}
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold text-lg leading-tight" dir="auto">{r.title}</h2>
-                    {r.is_favorite && <span title={tr.favorite}>★</span>}
-                  </div>
-                  <div className="mt-2 text-xs text-neutral-500 flex gap-3">
-                    {formatCookTime(r.cook_time_minutes, lang) && (
-                      <span>{formatCookTime(r.cook_time_minutes, lang)}</span>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {recipes.map((r) => {
+            const time = formatCookTime(r.cook_time_minutes, lang);
+            return (
+              <li key={r.id}>
+                <Link
+                  href={`/recipes/${r.id}`}
+                  className="card group block overflow-hidden transition-shadow hover:shadow-lg"
+                >
+                  <div className="relative aspect-square w-full bg-stone-100 sm:aspect-[4/3]">
+                    {r.photo_path ? (
+                      <Image
+                        src={photoUrl(r.photo_path)!}
+                        alt={r.title}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-50 text-brand-600/60">
+                        <Icon name="chef" className="h-9 w-9" />
+                        <span className="text-xs">{tr.noPhoto}</span>
+                      </div>
                     )}
-                    {r.servings && <span>{tr.serves(r.servings)}</span>}
+                    {r.is_favorite && (
+                      <span
+                        title={tr.favorite}
+                        className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-amber-500 shadow-sm"
+                      >
+                        <Icon name="star" className="h-4 w-4" filled />
+                      </span>
+                    )}
                   </div>
-                  {r.tags.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {r.tags.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700"
-                          dir="auto"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            </li>
-          ))}
+                  <div className="p-3 sm:p-4">
+                    <h2 className="line-clamp-2 font-medium leading-snug sm:text-lg" dir="auto">
+                      {r.title}
+                    </h2>
+                    {(time || r.servings) && (
+                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
+                        {time && (
+                          <span className="inline-flex items-center gap-1">
+                            <Icon name="clock" className="h-3.5 w-3.5" />
+                            {time}
+                          </span>
+                        )}
+                        {r.servings && (
+                          <span className="inline-flex items-center gap-1">
+                            <Icon name="users" className="h-3.5 w-3.5" />
+                            {tr.serves(r.servings)}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {r.tags.length > 0 && (
+                      <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
+                        {r.tags.slice(0, 3).map((tg) => (
+                          <span
+                            key={tg}
+                            className="rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700"
+                            dir="auto"
+                          >
+                            {tg}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

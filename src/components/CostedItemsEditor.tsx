@@ -45,7 +45,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
 
   if (ingredients.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-neutral-300 p-4 text-sm text-neutral-600">
+      <div className="rounded-2xl border border-dashed border-stone-300 p-4 text-sm text-stone-600">
         {tr.noIngredientsForCosting}{" "}
         <a href="/ingredients/new" className="underline">
           {tr.addOne}
@@ -58,7 +58,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
   return (
     <div className="space-y-3">
       {rows.length === 0 && (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-stone-500">
           {tr.noCostedRows}
         </p>
       )}
@@ -67,7 +67,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
         return (
           <div key={row.key} className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[180px]">
-              <label className="block text-xs text-neutral-500 mb-0.5">{tr.ingredient}</label>
+              <label className="block text-xs text-stone-500 mb-0.5">{tr.ingredient}</label>
               <select
                 name="ri_ingredient_id"
                 value={row.ingredient_id}
@@ -82,7 +82,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
               </select>
             </div>
             <div className="w-28">
-              <label className="block text-xs text-neutral-500 mb-0.5">
+              <label className="block text-xs text-stone-500 mb-0.5">
                 {tr.qty} {ing ? `(${unitLabel(ing.unit, lang)})` : ""}
               </label>
               <input
@@ -96,7 +96,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
               />
             </div>
             <div className="flex-1 min-w-[140px]">
-              <label className="block text-xs text-neutral-500 mb-0.5">{tr.notes}</label>
+              <label className="block text-xs text-stone-500 mb-0.5">{tr.notes}</label>
               <input
                 name="ri_notes"
                 type="text"
@@ -110,7 +110,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
             <button
               type="button"
               onClick={() => removeRow(row.key)}
-              className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-50"
+              className="btn-secondary"
               aria-label={tr.remove}
             >
               ✕
@@ -121,7 +121,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
       <button
         type="button"
         onClick={addRow}
-        className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-50"
+        className="btn-secondary"
       >
         {tr.addIngredient}
       </button>
