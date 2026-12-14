@@ -16,9 +16,23 @@ export type Recipe = {
   tags: string[];
   photo_path: string | null;
   is_favorite: boolean;
+  owner_id: string | null;
+  owner?: RecipeOwner | null;
   created_at: string;
   updated_at: string;
 };
+
+export type RecipeOwner = { display_name: string | null; avatar_url: string | null };
+
+// Recipe rows together with the name and picture of the person who added them.
+export const RECIPE_WITH_OWNER = "*, owner:profiles(display_name, avatar_url)";
+
+// Who may change a recipe: the person who added it. A recipe with no owner yet
+// (from before sign-in existed) can be changed by anyone signed in.
+export function canEditRecipe(r: { owner_id: string | null }, userId: string | null | undefined): boolean {
+  if (!userId) return false;
+  return r.owner_id === null || r.owner_id === userId;
+}
 
 export type RecipeInput = {
   title: string;

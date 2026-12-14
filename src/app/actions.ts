@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { supabase, PHOTO_BUCKET } from "@/lib/supabase";
+import { PHOTO_BUCKET } from "@/lib/supabase";
+import { createUserClient, getCurrentUser } from "@/lib/auth";
 import { parseTags, type RecipeInput } from "@/lib/recipes";
 import { parseQuantity } from "@/lib/ingredients";
 
@@ -12,7 +13,17 @@ function parseIntOrNull(v: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-async function uploadPhoto(file: File, recipeId: string): Promise<string | null> {
+type Db = Awaited<ReturnType<typeof createUserClient>>;
+
+// Every change needs a signed-in visitor. The database rules check the rest
+// (only the person who added a recipe can change it).
+async function requireUser() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/auth/login");
+  return { user, supabase: await createUserClient() };
+}
+
+async function uploadPhoto(supabase: Db, file: File, recipeId: string): Promise<string | null> {
   if (!file || file.size === 0) return null;
   const ext = file.name.includes(".") ? file.name.split(".").pop() : "jpg";
   const path = `${recipeId}/${Date.now()}.${ext}`;
@@ -82,7 +93,7 @@ function readCostedItems(formData: FormData): CostedRow[] {
   return rows;
 }
 
-async function replaceRecipeIngredients(recipeId: string, rows: CostedRow[]) {
+async function replaceRecipeIngredients(supabase: Db, recipeId: string, rows: CostedRow[]) {
   const { error: delError } = await supabase
     .from("recipe_ingredients")
     .delete()
@@ -97,22 +108,23 @@ async function replaceRecipeIngredients(recipeId: string, rows: CostedRow[]) {
 }
 
 export async function createRecipe(formData: FormData): Promise<void> {
+  const { user, supabase } = await requireUser();
   const base = readRecipeForm(formData);
   if (!base.title) throw new Error("Title is required");
   const costed = readCostedItems(formData);
 
   const { data: created, error } = await supabase
     .from("recipes")
-    .insert({ ...base, photo_path: null })
+    .insert({ ...base, photo_path: null, owner_id: user.id })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
 
-  await replaceRecipeIngredients(created.id, costed);
+  await replaceRecipeIngredients(supabase, created.id, costed);
 
   const photo = formData.get("photo") as File | null;
   if (photo && photo.size > 0) {
-    const path = await uploadPhoto(photo, created.id);
+    const path = await uploadPhoto(supabase, photo, created.id);
     await supabase.from("recipes").update({ photo_path: path }).eq("id", created.id);
   }
 
@@ -121,6 +133,7 @@ export async function createRecipe(formData: FormData): Promise<void> {
 }
 
 export async function updateRecipe(id: string, formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
   const base = readRecipeForm(formData);
   if (!base.title) throw new Error("Title is required");
   const costed = readCostedItems(formData);
@@ -128,16 +141,22 @@ export async function updateRecipe(id: string, formData: FormData): Promise<void
   let photo_path: string | undefined;
   const photo = formData.get("photo") as File | null;
   if (photo && photo.size > 0) {
-    photo_path = (await uploadPhoto(photo, id)) ?? undefined;
+    photo_path = (await uploadPhoto(supabase, photo, id)) ?? undefined;
   }
 
   const payload: Partial<RecipeInput> = { ...base };
   if (photo_path !== undefined) payload.photo_path = photo_path;
 
-  const { error } = await supabase.from("recipes").update(payload).eq("id", id);
+  const { data: updated, error } = await supabase
+    .from("recipes")
+    .update(payload)
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  // The rules hide recipes you don't own from changes, so nothing comes back.
+  if (!updated || updated.length === 0) throw new Error("Only the person who added this recipe can change it.");
 
-  await replaceRecipeIngredients(id, costed);
+  await replaceRecipeIngredients(supabase, id, costed);
 
   revalidatePath("/");
   revalidatePath(`/recipes/${id}`);
@@ -145,19 +164,31 @@ export async function updateRecipe(id: string, formData: FormData): Promise<void
 }
 
 export async function deleteRecipe(id: string): Promise<void> {
-  const { error } = await supabase.from("recipes").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  const { user, supabase } = await requireUser();
+  const { data: recipe } = await supabase
+    .from("recipes")
+    .select("owner_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!recipe) redirect("/");
+  if (recipe.owner_id && recipe.owner_id !== user.id)
+    throw new Error("Only the person who added this recipe can delete it.");
 
+  // Photos first: the rule for removing them looks up the recipe's owner.
   const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(id);
   if (files && files.length > 0) {
     await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${id}/${f.name}`));
   }
+
+  const { error } = await supabase.from("recipes").delete().eq("id", id);
+  if (error) throw new Error(error.message);
 
   revalidatePath("/");
   redirect("/");
 }
 
 export async function toggleFavorite(id: string, next: boolean): Promise<void> {
+  const { supabase } = await requireUser();
   const { error } = await supabase
     .from("recipes")
     .update({ is_favorite: next })

@@ -8,8 +8,12 @@ import {
   localizeRecipe,
   stepsOf,
   stripBullet,
+  canEditRecipe,
+  RECIPE_WITH_OWNER,
   type Recipe,
 } from "@/lib/recipes";
+import { getCurrentUser } from "@/lib/auth";
+import Avatar from "@/components/Avatar";
 import { deleteRecipe, toggleFavorite } from "@/app/actions";
 import { getSettings } from "@/lib/settings";
 import {
@@ -31,10 +35,10 @@ export default async function RecipeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [lang, units] = await Promise.all([getLang(), getUnits()]);
+  const [lang, units, user] = await Promise.all([getLang(), getUnits(), getCurrentUser()]);
   const tr = t(lang);
   const [recipeRes, itemsRes, settings] = await Promise.all([
-    supabase.from("recipes").select("*").eq("id", id).maybeSingle(),
+    supabase.from("recipes").select(RECIPE_WITH_OWNER).eq("id", id).maybeSingle(),
     supabase
       .from("recipe_ingredients")
       .select("*, ingredient:ingredients(*)")
@@ -44,7 +48,9 @@ export default async function RecipeDetailPage({
   ]);
 
   if (recipeRes.error || !recipeRes.data) notFound();
-  const recipe = recipeRes.data as Recipe;
+  const recipe = recipeRes.data as unknown as Recipe;
+  const canEdit = canEditRecipe(recipe, user?.id);
+  const ownerName = recipe.owner?.display_name?.trim() || null;
   const loc = localizeRecipe(recipe, lang);
   const items = (itemsRes.data ?? []) as (RecipeIngredient & {
     ingredient: Ingredient | null;
@@ -100,6 +106,7 @@ export default async function RecipeDetailPage({
           <h1 className="text-2xl font-semibold leading-tight tracking-tight md:text-4xl" dir="auto">
             {loc.title}
           </h1>
+          {canEdit ? (
           <div className="flex shrink-0 items-center gap-2">
             <form action={toggle}>
               <button
@@ -130,7 +137,23 @@ export default async function RecipeDetailPage({
               </button>
             </form>
           </div>
+          ) : !user ? (
+            <a
+              href={`/auth/login?next=${encodeURIComponent(`/recipes/${recipe.id}`)}`}
+              className="btn-secondary shrink-0 self-start"
+            >
+              <Icon name="edit" className="h-4 w-4" />
+              {tr.signInToEdit}
+            </a>
+          ) : null}
         </div>
+
+        {ownerName && (
+          <p className="mt-3 flex items-center gap-2 text-sm text-stone-600">
+            <Avatar name={ownerName} url={recipe.owner?.avatar_url} className="h-6 w-6 text-xs" />
+            <span dir="auto">{tr.addedBy(ownerName)}</span>
+          </p>
+        )}
 
         <div className="mt-4 flex flex-wrap gap-2">
           {time && (

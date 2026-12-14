@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { supabase, photoUrl } from "@/lib/supabase";
 import type { Recipe } from "@/lib/recipes";
-import { formatCookTime, localizeRecipe } from "@/lib/recipes";
+import { formatCookTime, localizeRecipe, RECIPE_WITH_OWNER } from "@/lib/recipes";
+import Avatar from "@/components/Avatar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import Icon from "@/components/Icon";
@@ -10,7 +11,7 @@ import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/ingredients";
 import { recipeCost } from "@/lib/cost";
 
-type SearchParams = { q?: string; fav?: string; tag?: string };
+type SearchParams = { q?: string; fav?: string; tag?: string; auth_error?: string };
 
 export default async function HomePage({
   searchParams,
@@ -24,7 +25,7 @@ export default async function HomePage({
   const favOnly = sp.fav === "1";
   const tag = sp.tag?.trim() ?? "";
 
-  let query = supabase.from("recipes").select("*").order("created_at", { ascending: false });
+  let query = supabase.from("recipes").select(RECIPE_WITH_OWNER).order("created_at", { ascending: false });
   if (q)
     query = query.or(
       ["title", "ingredients", "instructions", "title_he", "ingredients_he", "instructions_he"]
@@ -46,7 +47,7 @@ export default async function HomePage({
       .select("recipe_id, quantity, ingredient:ingredients(unit_price_cents)"),
     getSettings(),
   ]);
-  const recipes: Recipe[] = error ? [] : (data ?? []);
+  const recipes: Recipe[] = error ? [] : ((data ?? []) as unknown as Recipe[]);
 
   // Costed ingredients of every recipe, for the prices on the cards.
   type CostRow = {
@@ -130,6 +131,12 @@ export default async function HomePage({
               {tg}
             </Link>
           ))}
+        </div>
+      )}
+
+      {sp.auth_error && (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          {tr.signInError}
         </div>
       )}
 
@@ -223,6 +230,18 @@ export default async function HomePage({
                             {tr.priceIngredients} {formatMoney(cost.ingredientsCents, settings.currency)}
                           </span>
                         )}
+                      </div>
+                    )}
+                    {r.owner?.display_name && (
+                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-500">
+                        <Avatar
+                          name={r.owner.display_name}
+                          url={r.owner.avatar_url}
+                          className="h-4 w-4 text-[9px]"
+                        />
+                        <span className="truncate" dir="auto">
+                          {tr.byName(r.owner.display_name)}
+                        </span>
                       </div>
                     )}
                     {loc.tags.length > 0 && (
