@@ -1,10 +1,13 @@
 import { getSettings } from "@/lib/settings";
 import { currencySymbol } from "@/lib/ingredients";
 import { updateSettings } from "./actions";
+import { connection } from "next/server";
 
 const CURRENCIES = ["ILS", "USD", "EUR", "GBP"];
 
 export default async function SettingsPage() {
+  // Read the database on every visit, so changes made outside the site show up.
+  await connection();
   const settings = await getSettings();
   return (
     <div>
