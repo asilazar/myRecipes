@@ -79,3 +79,21 @@ export function localizeRecipe(r: Recipe, lang: Lang): LocalizedRecipe {
     tags: main.tags.length > 0 ? main.tags : other.tags,
   };
 }
+
+// Free text split into one entry per non-empty line.
+export function lines(text: string | null | undefined): string[] {
+  return (text ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+// Drop numbering the cook typed ("1.", "2)", "Step 3:", "שלב 4 -"), since the page numbers the steps.
+export function stripStepNumber(line: string): string {
+  return line.replace(/^(?:(?:step|שלב)\s*)?\d+\s*[.):\-–]?\s+/i, "") || line;
+}
+
+// Drop a bullet the cook typed ("-", "*", "•").
+export function stripBullet(line: string): string {
+  return line.replace(/^[-*•·]\s+/, "") || line;
+}
