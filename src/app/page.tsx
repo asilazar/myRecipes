@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { supabase, photoUrl } from "@/lib/supabase";
 import type { Recipe } from "@/lib/recipes";
-import { formatCookTime } from "@/lib/recipes";
+import { formatCookTime, localizeRecipe } from "@/lib/recipes";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import Icon from "@/components/Icon";
@@ -22,20 +22,30 @@ export default async function HomePage({
   const tag = sp.tag?.trim() ?? "";
 
   let query = supabase.from("recipes").select("*").order("created_at", { ascending: false });
-  if (q) query = query.or(`title.ilike.%${q}%,ingredients.ilike.%${q}%,instructions.ilike.%${q}%`);
+  if (q)
+    query = query.or(
+      ["title", "ingredients", "instructions", "title_he", "ingredients_he", "instructions_he"]
+        .map((col) => `${col}.ilike.%${q}%`)
+        .join(",")
+    );
   if (favOnly) query = query.eq("is_favorite", true);
-  if (tag) query = query.contains("tags", [tag]);
+  if (tag) {
+    // A tag can be in either language.
+    const quoted = `"${tag.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+    query = query.or(`tags.cs.{${quoted}},tags_he.cs.{${quoted}}`);
+  }
 
   const [{ data, error }, tagsRes] = await Promise.all([
     query,
-    supabase.from("recipes").select("tags"),
+    supabase.from("recipes").select("tags, tags_he"),
   ]);
   const recipes: Recipe[] = error ? [] : (data ?? []);
 
-  // Every tag in use, most used first, for the chips under the search box.
+  // Every tag in use in the site's language, most used first, for the chips under the search box.
   const tagCounts = new Map<string, number>();
-  for (const row of (tagsRes.data ?? []) as { tags: string[] | null }[]) {
-    for (const tg of row.tags ?? []) tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1);
+  for (const row of (tagsRes.data ?? []) as { tags: string[] | null; tags_he: string[] | null }[]) {
+    const tags = lang === "he" && row.tags_he?.length ? row.tags_he : row.tags?.length ? row.tags : row.tags_he ?? [];
+    for (const tg of tags) tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1);
   }
   const allTags = [...tagCounts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang))
@@ -125,6 +135,7 @@ export default async function HomePage({
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {recipes.map((r) => {
             const time = formatCookTime(r.cook_time_minutes, lang);
+            const loc = localizeRecipe(r, lang);
             return (
               <li key={r.id}>
                 <Link
@@ -135,7 +146,7 @@ export default async function HomePage({
                     {r.photo_path ? (
                       <Image
                         src={photoUrl(r.photo_path)!}
-                        alt={r.title}
+                        alt={loc.title}
                         fill
                         className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -157,7 +168,7 @@ export default async function HomePage({
                   </div>
                   <div className="p-3 sm:p-4">
                     <h2 className="line-clamp-2 font-medium leading-snug sm:text-lg" dir="auto">
-                      {r.title}
+                      {loc.title}
                     </h2>
                     {(time || r.servings) && (
                       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
@@ -175,9 +186,9 @@ export default async function HomePage({
                         )}
                       </div>
                     )}
-                    {r.tags.length > 0 && (
+                    {loc.tags.length > 0 && (
                       <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
-                        {r.tags.slice(0, 3).map((tg) => (
+                        {loc.tags.slice(0, 3).map((tg) => (
                           <span
                             key={tg}
                             className="rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700"

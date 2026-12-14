@@ -7,7 +7,6 @@ import { BottomNav, TopNav, type NavLabels } from "@/components/Nav";
 import Icon from "@/components/Icon";
 import { getLang } from "@/lib/lang";
 import { dirOf, t } from "@/lib/i18n";
-import { setLanguage } from "./lang-actions";
 
 // Rubik covers both Hebrew and Latin letters.
 const rubik = Rubik({
@@ -41,7 +40,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const tr = t(lang);
-  const other = lang === "he" ? "en" : "he";
   const labels: NavLabels = {
     recipes: tr.navRecipes,
     favorites: tr.navFavorites,
@@ -49,20 +47,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     settings: tr.navSettings,
     newShort: tr.navNewShort,
   };
-  const langSwitch = (
-    <form action={setLanguage}>
-      <input type="hidden" name="lang" value={other} />
-      <button
-        type="submit"
-        lang={other}
-        title={tr.switchToTitle}
-        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100"
-      >
-        <Icon name="world" className="h-4 w-4" />
-        {tr.switchTo}
-      </button>
-    </form>
-  );
   return (
     <html lang={lang} dir={dirOf(lang)} className={rubik.variable}>
       <body className="min-h-screen bg-cream font-sans text-stone-900 antialiased">
@@ -84,7 +68,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </Suspense>
             </div>
             <div className="flex items-center gap-2">
-              {langSwitch}
               <Link href="/recipes/new" className="btn-primary hidden md:inline-flex">
                 <Icon name="plus" className="h-4 w-4" />
                 {tr.navNewShort}

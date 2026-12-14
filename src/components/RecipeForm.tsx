@@ -21,16 +21,38 @@ export default function RecipeForm({
   lang,
 }: Props) {
   const tr = t(lang);
+  // The form edits the text of the language the site is in. The other
+  // language's text rides along in hidden fields so it is kept.
+  const he = lang === "he";
+  const sfx = he ? "_he" : "";
+  const otherSfx = he ? "" : "_he";
+  const HE_FIELD = {
+    title: "title_he",
+    ingredients: "ingredients_he",
+    instructions: "instructions_he",
+  } as const;
+  const text = (field: keyof typeof HE_FIELD, hebrew: boolean) =>
+    (hebrew ? initial?.[HE_FIELD[field]] : initial?.[field]) ?? "";
+  const tagsText = (hebrew: boolean) =>
+    ((hebrew ? initial?.tags_he : initial?.tags) ?? []).join(", ");
   return (
     <form action={action} className="space-y-5 max-w-2xl">
-      <Field label={tr.title} required>
+      <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-700">
+        {tr.editingLanguageNote}
+      </p>
+      <input type="hidden" name={`title${otherSfx}`} defaultValue={text("title", !he)} />
+      <input type="hidden" name={`ingredients${otherSfx}`} defaultValue={text("ingredients", !he)} />
+      <input type="hidden" name={`instructions${otherSfx}`} defaultValue={text("instructions", !he)} />
+      <input type="hidden" name={`tags${otherSfx}`} defaultValue={tagsText(!he)} />
+
+      <Field label={tr.title} required={!initial}>
         <input
-          name="title"
-          required
-          defaultValue={initial?.title ?? ""}
+          name={`title${sfx}`}
+          required={!initial}
+          defaultValue={text("title", he)}
           className="input"
           dir="auto"
-          placeholder={tr.titlePlaceholder}
+          placeholder={initial ? text("title", !he) || tr.titlePlaceholder : tr.titlePlaceholder}
         />
       </Field>
 
@@ -57,8 +79,8 @@ export default function RecipeForm({
 
       <Field label={tr.tags}>
         <input
-          name="tags"
-          defaultValue={initial?.tags.join(", ") ?? ""}
+          name={`tags${sfx}`}
+          defaultValue={tagsText(he)}
           className="input"
           dir="auto"
           placeholder={tr.tagsPlaceholder}
@@ -67,9 +89,9 @@ export default function RecipeForm({
 
       <Field label={tr.ingredientsFreeText}>
         <textarea
-          name="ingredients"
+          name={`ingredients${sfx}`}
           rows={8}
-          defaultValue={initial?.ingredients ?? ""}
+          defaultValue={text("ingredients", he)}
           className="input font-mono text-sm"
           dir="auto"
           placeholder={tr.ingredientsPlaceholder}
@@ -89,9 +111,9 @@ export default function RecipeForm({
 
       <Field label={tr.instructions}>
         <textarea
-          name="instructions"
+          name={`instructions${sfx}`}
           rows={10}
-          defaultValue={initial?.instructions ?? ""}
+          defaultValue={text("instructions", he)}
           className="input"
           dir="auto"
           placeholder={tr.instructionsPlaceholder}
