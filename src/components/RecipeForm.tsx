@@ -30,6 +30,7 @@ export default function RecipeForm({
     title: "title_he",
     ingredients: "ingredients_he",
     instructions: "instructions_he",
+    notes: "notes_he",
   } as const;
   const text = (field: keyof typeof HE_FIELD, hebrew: boolean) =>
     (hebrew ? initial?.[HE_FIELD[field]] : initial?.[field]) ?? "";
@@ -43,6 +44,7 @@ export default function RecipeForm({
       <input type="hidden" name={`title${otherSfx}`} defaultValue={text("title", !he)} />
       <input type="hidden" name={`ingredients${otherSfx}`} defaultValue={text("ingredients", !he)} />
       <input type="hidden" name={`instructions${otherSfx}`} defaultValue={text("instructions", !he)} />
+      <input type="hidden" name={`notes${otherSfx}`} defaultValue={text("notes", !he)} />
       <input type="hidden" name={`tags${otherSfx}`} defaultValue={tagsText(!he)} />
 
       <Field label={tr.title} required={!initial}>
@@ -117,6 +119,18 @@ export default function RecipeForm({
           className="input"
           dir="auto"
           placeholder={tr.instructionsPlaceholder}
+        />
+        <p className="mt-1 text-xs text-stone-500">{tr.sectionsHint}</p>
+      </Field>
+
+      <Field label={tr.notesLabel}>
+        <textarea
+          name={`notes${sfx}`}
+          rows={6}
+          defaultValue={text("notes", he)}
+          className="input"
+          dir="auto"
+          placeholder={tr.recipeNotesPlaceholder}
         />
       </Field>
 

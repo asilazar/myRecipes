@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { lines, localizeRecipe, stripBullet, stripStepNumber, type Recipe } from "@/lib/recipes";
+import { lines, localizeRecipe, stepsOf, stripBullet, type Recipe } from "@/lib/recipes";
 import { getLang } from "@/lib/lang";
 import { getUnits } from "@/lib/units";
 import CookMode from "@/components/CookMode";
@@ -28,12 +28,14 @@ export default async function CookPage({ params }: { params: Promise<{ id: strin
   const [recipe, lang, units] = await Promise.all([loadRecipe(id), getLang(), getUnits()]);
   if (!recipe) notFound();
   const loc = localizeRecipe(recipe, lang);
+  const steps = stepsOf(loc.instructions);
 
   return (
     <CookMode
       recipeId={recipe.id}
       title={loc.title}
-      steps={lines(loc.instructions).map(stripStepNumber)}
+      steps={steps.map((s) => s.text)}
+      sections={steps.map((s) => s.section)}
       ingredientLines={lines(loc.ingredients).map(stripBullet)}
       baseServings={recipe.servings}
       initialUnits={units}

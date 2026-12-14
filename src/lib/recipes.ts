@@ -8,6 +8,8 @@ export type Recipe = {
   title_he: string | null;
   ingredients_he: string | null;
   instructions_he: string | null;
+  notes: string | null;
+  notes_he: string | null;
   tags_he: string[];
   servings: number | null;
   cook_time_minutes: number | null;
@@ -25,6 +27,8 @@ export type RecipeInput = {
   title_he: string | null;
   ingredients_he: string | null;
   instructions_he: string | null;
+  notes: string | null;
+  notes_he: string | null;
   tags_he: string[];
   servings: number | null;
   cook_time_minutes: number | null;
@@ -53,6 +57,7 @@ export type LocalizedRecipe = {
   title: string;
   ingredients: string;
   instructions: string;
+  notes: string;
   tags: string[];
 };
 
@@ -63,12 +68,14 @@ export function localizeRecipe(r: Recipe, lang: Lang): LocalizedRecipe {
     title: r.title_he?.trim() || "",
     ingredients: r.ingredients_he?.trim() || "",
     instructions: r.instructions_he?.trim() || "",
+    notes: r.notes_he?.trim() || "",
     tags: r.tags_he ?? [],
   };
   const en = {
     title: r.title?.trim() || "",
     ingredients: r.ingredients?.trim() || "",
     instructions: r.instructions?.trim() || "",
+    notes: r.notes?.trim() || "",
     tags: r.tags ?? [],
   };
   const [main, other] = lang === "he" ? [he, en] : [en, he];
@@ -76,6 +83,7 @@ export function localizeRecipe(r: Recipe, lang: Lang): LocalizedRecipe {
     title: main.title || other.title,
     ingredients: main.ingredients || other.ingredients,
     instructions: main.instructions || other.instructions,
+    notes: main.notes || other.notes,
     tags: main.tags.length > 0 ? main.tags : other.tags,
   };
 }
@@ -96,4 +104,25 @@ export function stripStepNumber(line: string): string {
 // Drop a bullet the cook typed ("-", "*", "•").
 export function stripBullet(line: string): string {
   return line.replace(/^[-*•·]\s+/, "") || line;
+}
+
+// A line written as "# Sauce" (one to three #) is a section heading, not an
+// ingredient or a step. Returns the heading text, or null for an ordinary line.
+export function headingOf(line: string): string | null {
+  const m = line.match(/^#{1,3}\s+(.+)$/);
+  return m ? m[1].trim() : null;
+}
+
+export type Step = { text: string; section: string | null };
+
+// The steps of a recipe, without heading lines. Each step knows the heading it sits under.
+export function stepsOf(text: string | null | undefined): Step[] {
+  const out: Step[] = [];
+  let section: string | null = null;
+  for (const line of lines(text)) {
+    const h = headingOf(line);
+    if (h !== null) section = h;
+    else out.push({ text: stripStepNumber(line), section });
+  }
+  return out;
 }

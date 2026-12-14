@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { scaleLine, UNITS_COOKIE, type UnitSystem } from "@/lib/scale";
+import { headingOf } from "@/lib/recipes";
 
 export type IngredientsCardLabels = {
   ingredients: string;
@@ -129,12 +130,21 @@ export default function IngredientsCard({
 
       {lines.length > 0 ? (
         <ul className="space-y-2 text-[15px] leading-relaxed">
-          {lines.map((l, n) => (
-            <li key={n} className="flex gap-3" dir="auto">
-              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
-              <span>{scaleLine(l, factor, units)}</span>
-            </li>
-          ))}
+          {lines.map((l, n) => {
+            const heading = headingOf(l);
+            if (heading !== null)
+              return (
+                <li key={n} className="pt-2 text-sm font-semibold text-brand-700 first:pt-0" dir="auto">
+                  {heading}
+                </li>
+              );
+            return (
+              <li key={n} className="flex gap-3" dir="auto">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                <span>{scaleLine(l, factor, units)}</span>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="text-sm text-stone-500">—</p>

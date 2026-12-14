@@ -43,6 +43,8 @@ function readRecipeForm(formData: FormData): Omit<RecipeInput, "photo_path"> {
     title_he,
     ingredients_he: textOrNull(formData.get("ingredients_he")),
     instructions_he: textOrNull(formData.get("instructions_he")),
+    notes: textOrNull(formData.get("notes")),
+    notes_he: textOrNull(formData.get("notes_he")),
     tags_he: parseTags(String(formData.get("tags_he") ?? "")),
     servings: parseIntOrNull(formData.get("servings")),
     cook_time_minutes: parseIntOrNull(formData.get("cook_time_minutes")),
