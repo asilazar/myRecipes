@@ -6,6 +6,9 @@ import { formatCookTime, localizeRecipe } from "@/lib/recipes";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import Icon from "@/components/Icon";
+import { getSettings } from "@/lib/settings";
+import { formatMoney } from "@/lib/ingredients";
+import { recipeCost } from "@/lib/cost";
 
 type SearchParams = { q?: string; fav?: string; tag?: string };
 
@@ -35,11 +38,28 @@ export default async function HomePage({
     query = query.or(`tags.cs.{${quoted}},tags_he.cs.{${quoted}}`);
   }
 
-  const [{ data, error }, tagsRes] = await Promise.all([
+  const [{ data, error }, tagsRes, itemsRes, settings] = await Promise.all([
     query,
     supabase.from("recipes").select("tags, tags_he"),
+    supabase
+      .from("recipe_ingredients")
+      .select("recipe_id, quantity, ingredient:ingredients(unit_price_cents)"),
+    getSettings(),
   ]);
   const recipes: Recipe[] = error ? [] : (data ?? []);
+
+  // Costed ingredients of every recipe, for the prices on the cards.
+  type CostRow = {
+    recipe_id: string;
+    quantity: number;
+    ingredient: { unit_price_cents: number } | null;
+  };
+  const itemsByRecipe = new Map<string, CostRow[]>();
+  for (const row of (itemsRes.data ?? []) as unknown as CostRow[]) {
+    const list = itemsByRecipe.get(row.recipe_id) ?? [];
+    list.push(row);
+    itemsByRecipe.set(row.recipe_id, list);
+  }
 
   // Every tag in use in the site's language, most used first, for the chips under the search box.
   const tagCounts = new Map<string, number>();
@@ -136,6 +156,12 @@ export default async function HomePage({
           {recipes.map((r) => {
             const time = formatCookTime(r.cook_time_minutes, lang);
             const loc = localizeRecipe(r, lang);
+            const cost = recipeCost(
+              itemsByRecipe.get(r.id) ?? [],
+              r.cook_time_minutes,
+              settings.hourly_rate_cents
+            );
+            const hasCost = cost.totalCents > 0;
             return (
               <li key={r.id}>
                 <Link
@@ -182,6 +208,19 @@ export default async function HomePage({
                           <span className="inline-flex items-center gap-1">
                             <Icon name="users" className="h-3.5 w-3.5" />
                             {tr.serves(r.servings)}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {hasCost && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                        <span className="inline-flex items-center gap-1 font-medium text-stone-700">
+                          <Icon name="coin" className="h-3.5 w-3.5 text-brand-600" />
+                          {tr.priceTotal} {formatMoney(cost.totalCents, settings.currency)}
+                        </span>
+                        {cost.ingredientsCents > 0 && cost.laborCents > 0 && (
+                          <span className="text-stone-500">
+                            {tr.priceIngredients} {formatMoney(cost.ingredientsCents, settings.currency)}
                           </span>
                         )}
                       </div>
