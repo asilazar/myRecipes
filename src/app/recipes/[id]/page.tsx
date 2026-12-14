@@ -222,7 +222,7 @@ export default async function RecipeDetailPage({
           </section>
         </div>
 
-        {loc.notes && <RecipeNotes text={loc.notes} title={tr.notes} />}
+        {loc.notes && <RecipeNotes text={loc.notes} title={tr.recipeNotes} />}
 
         {hasCosting && (
           <details className="card group mt-6 p-5">

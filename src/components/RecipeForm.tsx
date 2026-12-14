@@ -130,7 +130,7 @@ export default function RecipeForm({
           defaultValue={text("notes", he)}
           className="input"
           dir="auto"
-          placeholder={tr.notesPlaceholder}
+          placeholder={tr.recipeNotesPlaceholder}
         />
       </Field>
 
