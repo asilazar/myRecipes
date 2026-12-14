@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Ingredient, RecipeIngredient } from "@/lib/ingredients";
+import { ingredientName, t, unitLabel, type Lang } from "@/lib/i18n";
 
 type Row = {
   key: string;
@@ -13,12 +14,14 @@ type Row = {
 type Props = {
   ingredients: Ingredient[];
   initial?: RecipeIngredient[];
+  lang: Lang;
 };
 
 let rowSeq = 0;
 const nextKey = () => `r${++rowSeq}`;
 
-export default function CostedItemsEditor({ ingredients, initial }: Props) {
+export default function CostedItemsEditor({ ingredients, initial, lang }: Props) {
+  const tr = t(lang);
   const [rows, setRows] = useState<Row[]>(() =>
     (initial ?? []).map((ri) => ({
       key: nextKey(),
@@ -43,11 +46,11 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
   if (ingredients.length === 0) {
     return (
       <div className="rounded-md border border-dashed border-neutral-300 p-4 text-sm text-neutral-600">
-        You don't have any ingredients yet.{" "}
+        {tr.noIngredientsForCosting}{" "}
         <a href="/ingredients/new" className="underline">
-          Add one
+          {tr.addOne}
         </a>{" "}
-        to start costing this recipe.
+        {tr.toStartCosting}
       </div>
     );
   }
@@ -56,7 +59,7 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
     <div className="space-y-3">
       {rows.length === 0 && (
         <p className="text-sm text-neutral-500">
-          No costed ingredients. Click + Add to include one.
+          {tr.noCostedRows}
         </p>
       )}
       {rows.map((row) => {
@@ -64,7 +67,7 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
         return (
           <div key={row.key} className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[180px]">
-              <label className="block text-xs text-neutral-500 mb-0.5">Ingredient</label>
+              <label className="block text-xs text-neutral-500 mb-0.5">{tr.ingredient}</label>
               <select
                 name="ri_ingredient_id"
                 value={row.ingredient_id}
@@ -73,14 +76,14 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
               >
                 {ingredients.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.name} ({i.unit})
+                    {ingredientName(i, lang)} ({unitLabel(i.unit, lang)})
                   </option>
                 ))}
               </select>
             </div>
             <div className="w-28">
               <label className="block text-xs text-neutral-500 mb-0.5">
-                Qty {ing ? `(${ing.unit})` : ""}
+                {tr.qty} {ing ? `(${unitLabel(ing.unit, lang)})` : ""}
               </label>
               <input
                 name="ri_quantity"
@@ -93,21 +96,22 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
               />
             </div>
             <div className="flex-1 min-w-[140px]">
-              <label className="block text-xs text-neutral-500 mb-0.5">Notes</label>
+              <label className="block text-xs text-neutral-500 mb-0.5">{tr.notes}</label>
               <input
                 name="ri_notes"
                 type="text"
                 value={row.notes}
                 onChange={(e) => update(row.key, { notes: e.target.value })}
                 className="input"
-                placeholder="optional"
+                dir="auto"
+                placeholder={tr.optional}
               />
             </div>
             <button
               type="button"
               onClick={() => removeRow(row.key)}
               className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-50"
-              aria-label="Remove"
+              aria-label={tr.remove}
             >
               ✕
             </button>
@@ -119,7 +123,7 @@ export default function CostedItemsEditor({ ingredients, initial }: Props) {
         onClick={addRow}
         className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-50"
       >
-        + Add ingredient
+        {tr.addIngredient}
       </button>
     </div>
   );

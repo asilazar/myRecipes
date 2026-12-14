@@ -8,6 +8,7 @@ import { parseCents } from "@/lib/ingredients";
 function readIngredientForm(formData: FormData) {
   return {
     name: String(formData.get("name") ?? "").trim(),
+    name_he: String(formData.get("name_he") ?? "").trim() || null,
     unit: String(formData.get("unit") ?? "").trim() || "each",
     unit_price_cents: parseCents(String(formData.get("unit_price") ?? "")),
     notes: String(formData.get("notes") ?? "").trim() || null,

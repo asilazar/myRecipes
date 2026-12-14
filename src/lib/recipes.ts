@@ -1,3 +1,5 @@
+import { t, type Lang } from "./i18n";
+
 export type Recipe = {
   id: string;
   title: string;
@@ -30,10 +32,11 @@ export function parseTags(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function formatCookTime(minutes: number | null): string | null {
+export function formatCookTime(minutes: number | null, lang: Lang = "en"): string | null {
   if (!minutes || minutes <= 0) return null;
-  if (minutes < 60) return `${minutes} min`;
+  const { minutes: min, hours: hr } = t(lang);
+  if (minutes < 60) return `${minutes} ${min}`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  return m === 0 ? `${h} ${hr}` : `${h} ${hr} ${m} ${min}`;
 }
