@@ -23,11 +23,27 @@ async function uploadPhoto(file: File, recipeId: string): Promise<string | null>
   return path;
 }
 
+function textOrNull(v: FormDataEntryValue | null): string | null {
+  const s = String(v ?? "").trim();
+  return s ? s : null;
+}
+
+// The form sends both languages: the one being edited as visible fields,
+// the other as hidden fields, so neither is lost.
 function readRecipeForm(formData: FormData): Omit<RecipeInput, "photo_path"> {
+  const title_he = textOrNull(formData.get("title_he"));
+  let title = String(formData.get("title") ?? "").trim();
+  // The English title is required in the database; a recipe written only in
+  // Hebrew uses its Hebrew title there too.
+  if (!title && title_he) title = title_he;
   return {
-    title: String(formData.get("title") ?? "").trim(),
+    title,
     ingredients: String(formData.get("ingredients") ?? ""),
     instructions: String(formData.get("instructions") ?? ""),
+    title_he,
+    ingredients_he: textOrNull(formData.get("ingredients_he")),
+    instructions_he: textOrNull(formData.get("instructions_he")),
+    tags_he: parseTags(String(formData.get("tags_he") ?? "")),
     servings: parseIntOrNull(formData.get("servings")),
     cook_time_minutes: parseIntOrNull(formData.get("cook_time_minutes")),
     tags: parseTags(String(formData.get("tags") ?? "")),
@@ -39,6 +55,7 @@ type CostedRow = {
   ingredient_id: string;
   quantity: number;
   notes: string | null;
+  notes_he: string | null;
   position: number;
 };
 
@@ -46,6 +63,7 @@ function readCostedItems(formData: FormData): CostedRow[] {
   const ids = formData.getAll("ri_ingredient_id").map(String);
   const qtys = formData.getAll("ri_quantity").map(String);
   const notes = formData.getAll("ri_notes").map(String);
+  const notesHe = formData.getAll("ri_notes_he").map(String);
   const rows: CostedRow[] = [];
   for (let i = 0; i < ids.length; i++) {
     const ingredient_id = ids[i];
@@ -55,6 +73,7 @@ function readCostedItems(formData: FormData): CostedRow[] {
       ingredient_id,
       quantity,
       notes: notes[i]?.trim() || null,
+      notes_he: notesHe[i]?.trim() || null,
       position: i,
     });
   }

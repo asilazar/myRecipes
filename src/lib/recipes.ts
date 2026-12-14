@@ -5,6 +5,10 @@ export type Recipe = {
   title: string;
   ingredients: string;
   instructions: string;
+  title_he: string | null;
+  ingredients_he: string | null;
+  instructions_he: string | null;
+  tags_he: string[];
   servings: number | null;
   cook_time_minutes: number | null;
   tags: string[];
@@ -18,6 +22,10 @@ export type RecipeInput = {
   title: string;
   ingredients: string;
   instructions: string;
+  title_he: string | null;
+  ingredients_he: string | null;
+  instructions_he: string | null;
+  tags_he: string[];
   servings: number | null;
   cook_time_minutes: number | null;
   tags: string[];
@@ -39,4 +47,35 @@ export function formatCookTime(minutes: number | null, lang: Lang = "en"): strin
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m === 0 ? `${h} ${hr}` : `${h} ${hr} ${m} ${min}`;
+}
+
+export type LocalizedRecipe = {
+  title: string;
+  ingredients: string;
+  instructions: string;
+  tags: string[];
+};
+
+// A recipe's text in the chosen language. Each field falls back to the other
+// language when it has no translation yet.
+export function localizeRecipe(r: Recipe, lang: Lang): LocalizedRecipe {
+  const he = {
+    title: r.title_he?.trim() || "",
+    ingredients: r.ingredients_he?.trim() || "",
+    instructions: r.instructions_he?.trim() || "",
+    tags: r.tags_he ?? [],
+  };
+  const en = {
+    title: r.title?.trim() || "",
+    ingredients: r.ingredients?.trim() || "",
+    instructions: r.instructions?.trim() || "",
+    tags: r.tags ?? [],
+  };
+  const [main, other] = lang === "he" ? [he, en] : [en, he];
+  return {
+    title: main.title || other.title,
+    ingredients: main.ingredients || other.ingredients,
+    instructions: main.instructions || other.instructions,
+    tags: main.tags.length > 0 ? main.tags : other.tags,
+  };
 }

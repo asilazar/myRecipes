@@ -15,6 +15,7 @@ export type RecipeIngredient = {
   ingredient_id: string;
   quantity: number;
   notes: string | null;
+  notes_he: string | null;
   position: number;
   ingredient?: Ingredient;
 };

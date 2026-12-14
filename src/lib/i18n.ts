@@ -24,8 +24,6 @@ const en = {
   navNewShort: "New",
   allTags: "All",
   recipeCount: (n: number) => (n === 1 ? "1 recipe" : `${n} recipes`),
-  switchTo: "עברית",
-  switchToTitle: "החלפה לעברית",
 
   searchPlaceholder: "Search by title, ingredients, instructions…",
   search: "Search",
@@ -73,6 +71,7 @@ const en = {
   photo: "Photo",
   photoReplaceNote: "Uploading a new photo will replace the existing one.",
   markFavorite: "Mark as favorite",
+  editingLanguageNote: "You're editing the English text. To edit the Hebrew text, switch the language to Hebrew in Settings.",
 
   noIngredientsForCosting: "You don't have any ingredients yet.",
   addOne: "Add one",
@@ -104,6 +103,8 @@ const en = {
   hourlyRate: (s: string) => `My hourly rate (${s} per hour)`,
   hourlyRateHelp: "Used to compute labor cost: cook time × hourly rate.",
   saveSettings: "Save settings",
+  language: "Language",
+  languageHelp: "Changes the language right away, on this device.",
 
   minutes: "min",
   hours: "h",
@@ -121,8 +122,6 @@ const he: Dict = {
   navNewShort: "חדש",
   allTags: "הכול",
   recipeCount: (n: number) => (n === 1 ? "מתכון אחד" : `${n} מתכונים`),
-  switchTo: "English",
-  switchToTitle: "Switch to English",
 
   searchPlaceholder: "חיפוש לפי שם, מצרכים או אופן הכנה…",
   search: "חיפוש",
@@ -170,6 +169,7 @@ const he: Dict = {
   photo: "תמונה",
   photoReplaceNote: "העלאת תמונה חדשה תחליף את הקיימת.",
   markFavorite: "סימון כמועדף",
+  editingLanguageNote: "כאן עורכים את הטקסט בעברית. כדי לערוך את הטקסט באנגלית, מחליפים את השפה לאנגלית בהגדרות.",
 
   noIngredientsForCosting: "עדיין אין לך מצרכים.",
   addOne: "אפשר להוסיף מצרך",
@@ -201,6 +201,8 @@ const he: Dict = {
   hourlyRate: (s: string) => `התעריף השעתי שלי (${s} לשעה)`,
   hourlyRateHelp: "משמש לחישוב עלות העבודה: זמן הכנה × תעריף שעתי.",
   saveSettings: "שמירת הגדרות",
+  language: "שפה",
+  languageHelp: "השפה מתחלפת מיד, במכשיר הזה.",
 
   minutes: "דק׳",
   hours: "שע׳",

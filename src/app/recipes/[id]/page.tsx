@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { supabase, photoUrl } from "@/lib/supabase";
-import { formatCookTime, type Recipe } from "@/lib/recipes";
+import { formatCookTime, localizeRecipe, type Recipe } from "@/lib/recipes";
 import { deleteRecipe, toggleFavorite } from "@/app/actions";
 import { getSettings } from "@/lib/settings";
 import {
@@ -52,6 +52,7 @@ export default async function RecipeDetailPage({
 
   if (recipeRes.error || !recipeRes.data) notFound();
   const recipe = recipeRes.data as Recipe;
+  const loc = localizeRecipe(recipe, lang);
   const items = (itemsRes.data ?? []) as (RecipeIngredient & {
     ingredient: Ingredient | null;
   })[];
@@ -80,8 +81,8 @@ export default async function RecipeDetailPage({
   const hasCosting = items.length > 0 || laborCents > 0;
 
   const time = formatCookTime(recipe.cook_time_minutes, lang);
-  const ingredientLines = lines(recipe.ingredients).map(stripBullet);
-  const steps = lines(recipe.instructions).map(stripStepNumber);
+  const ingredientLines = lines(loc.ingredients).map(stripBullet);
+  const steps = lines(loc.instructions).map(stripStepNumber);
 
   return (
     <article className="mx-auto max-w-5xl">
@@ -90,7 +91,7 @@ export default async function RecipeDetailPage({
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 md:aspect-[21/9] md:rounded-3xl">
             <Image
               src={photoUrl(recipe.photo_path)!}
-              alt={recipe.title}
+              alt={loc.title}
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 1024px"
@@ -107,7 +108,7 @@ export default async function RecipeDetailPage({
       <div className="relative z-10 -mt-6 rounded-t-3xl bg-cream pt-5 md:mt-6 md:rounded-none md:pt-0">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <h1 className="text-2xl font-semibold leading-tight tracking-tight md:text-4xl" dir="auto">
-            {recipe.title}
+            {loc.title}
           </h1>
           <div className="flex shrink-0 items-center gap-2">
             <form action={toggle}>
@@ -160,7 +161,7 @@ export default async function RecipeDetailPage({
               {formatMoney(perServingCents, settings.currency)} {tr.perServing}
             </span>
           )}
-          {recipe.tags.map((tg) => (
+          {loc.tags.map((tg) => (
             <Link
               key={tg}
               href={`/?tag=${encodeURIComponent(tg)}`}
@@ -239,9 +240,9 @@ export default async function RecipeDetailPage({
                           <tr key={it.id} className="border-t border-stone-100">
                             <td className="py-1.5">
                               {it.ingredient ? ingredientName(it.ingredient, lang) : tr.deleted}
-                              {it.notes && (
+                              {(lang === "he" ? it.notes_he || it.notes : it.notes || it.notes_he) && (
                                 <span className="ms-2 text-xs text-stone-500" dir="auto">
-                                  {it.notes}
+                                  {lang === "he" ? it.notes_he || it.notes : it.notes || it.notes_he}
                                 </span>
                               )}
                             </td>

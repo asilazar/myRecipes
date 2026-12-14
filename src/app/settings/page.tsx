@@ -3,7 +3,8 @@ import { currencySymbol } from "@/lib/ingredients";
 import { updateSettings } from "./actions";
 import { connection } from "next/server";
 import { getLang } from "@/lib/lang";
-import { t } from "@/lib/i18n";
+import { LANGS, t } from "@/lib/i18n";
+import { setLanguage } from "../lang-actions";
 
 const CURRENCIES = ["ILS", "USD", "EUR", "GBP"];
 
@@ -16,6 +17,30 @@ export default async function SettingsPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold mb-6">{tr.settingsTitle}</h1>
+
+      <section className="mb-8 max-w-lg">
+        <h2 className="block text-sm font-medium mb-1">{tr.language}</h2>
+        <div className="flex gap-2">
+          {LANGS.map((l) => (
+            <form key={l} action={setLanguage}>
+              <input type="hidden" name="lang" value={l} />
+              <button
+                type="submit"
+                lang={l}
+                aria-pressed={l === lang}
+                className={`chip ${
+                  l === lang
+                    ? "bg-brand-600 text-white"
+                    : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"
+                }`}
+              >
+                {l === "he" ? "עברית" : "English"}
+              </button>
+            </form>
+          ))}
+        </div>
+        <p className="text-xs text-stone-500 mt-1">{tr.languageHelp}</p>
+      </section>
       <form action={updateSettings} className="space-y-5 max-w-lg">
         <label className="block">
           <span className="block text-sm font-medium mb-1">{tr.currency}</span>

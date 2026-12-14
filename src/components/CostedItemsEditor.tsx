@@ -9,6 +9,7 @@ type Row = {
   ingredient_id: string;
   quantity: string;
   notes: string;
+  notes_he: string;
 };
 
 type Props = {
@@ -28,13 +29,14 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
       ingredient_id: ri.ingredient_id,
       quantity: String(ri.quantity),
       notes: ri.notes ?? "",
+      notes_he: ri.notes_he ?? "",
     }))
   );
 
   const addRow = () =>
     setRows((rs) => [
       ...rs,
-      { key: nextKey(), ingredient_id: ingredients[0]?.id ?? "", quantity: "", notes: "" },
+      { key: nextKey(), ingredient_id: ingredients[0]?.id ?? "", quantity: "", notes: "", notes_he: "" },
     ]);
 
   const removeRow = (key: string) =>
@@ -97,14 +99,22 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
             </div>
             <div className="flex-1 min-w-[140px]">
               <label className="block text-xs text-stone-500 mb-0.5">{tr.notes}</label>
+              {/* Notes in the site's language are editable; the other language is kept as is. */}
               <input
-                name="ri_notes"
+                type="hidden"
+                name={lang === "he" ? "ri_notes" : "ri_notes_he"}
+                value={lang === "he" ? row.notes : row.notes_he}
+              />
+              <input
+                name={lang === "he" ? "ri_notes_he" : "ri_notes"}
                 type="text"
-                value={row.notes}
-                onChange={(e) => update(row.key, { notes: e.target.value })}
+                value={lang === "he" ? row.notes_he : row.notes}
+                onChange={(e) =>
+                  update(row.key, lang === "he" ? { notes_he: e.target.value } : { notes: e.target.value })
+                }
                 className="input"
                 dir="auto"
-                placeholder={tr.optional}
+                placeholder={(lang === "he" ? row.notes : row.notes_he) || tr.optional}
               />
             </div>
             <button
