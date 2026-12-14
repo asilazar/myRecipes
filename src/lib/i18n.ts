@@ -123,6 +123,45 @@ const en = {
   unitsHelp: "How ingredient amounts show on recipe pages. You can also change it on each recipe.",
   priceTotal: "Total",
   priceIngredients: "Ingredients",
+
+  startCooking: "Start cooking",
+  cookClose: "Close cooking mode",
+  cookStepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+  cookGetReady: "Get ready",
+  cookGetReadyHelp: "Tick off each ingredient as you set it out.",
+  cookBegin: "Start step 1",
+  cookBack: "Back",
+  cookNext: "Next",
+  cookFinish: "Finish",
+  cookDone: "All done. Enjoy!",
+  cookDoneHelp: "Running timers keep going until you close them.",
+  cookBackToRecipe: "Back to the recipe",
+  cookStartOver: "Start over",
+  cookShowIngredients: "Ingredients",
+  cookCloseList: "Close",
+  cookTimer: "Timer",
+  cookStartTimer: (len: string) => `Start ${len} timer`,
+  cookRangeHint: (max: string) => `Check now; the recipe allows up to ${max}.`,
+  cookAddTimer: "Add a timer",
+  cookStart: "Start",
+  cookPause: "Pause",
+  cookResume: "Resume",
+  cookCancel: "Cancel timer",
+  cookPlusMinute: "+1 min",
+  cookTimeUp: "Time's up",
+  cookStopAlarm: "Stop",
+  cookStepShort: (n: number) => `Step ${n}`,
+  cookScreenOn: "Your screen stays on while you cook.",
+  cookKeepOpen: "Keep this page open so the timers can ring.",
+  cookNoSteps: "This recipe has no steps yet.",
+  cookMinutes: (n: number) => (n === 1 ? "1 minute" : `${n} minutes`),
+  cookLen: (seconds: number) => {
+    if (seconds < 60) return `${seconds} sec`;
+    const h = Math.floor(seconds / 3600);
+    const m = Math.round((seconds % 3600) / 60);
+    if (h === 0) return `${m} min`;
+    return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  },
 };
 
 export type Dict = typeof en;
@@ -236,6 +275,46 @@ const he: Dict = {
   unitsHelp: "איך כמויות המצרכים מוצגות בדפי המתכונים. אפשר לשנות גם בכל מתכון.",
   priceTotal: "סה״כ",
   priceIngredients: "מצרכים",
+
+  startCooking: "מתחילים לבשל",
+  cookClose: "סגירת מצב בישול",
+  cookStepOf: (n: number, total: number) => `שלב ${n} מתוך ${total}`,
+  cookGetReady: "מתכוננים",
+  cookGetReadyHelp: "מסמנים כל מצרך כשמוציאים אותו.",
+  cookBegin: "לשלב 1",
+  cookBack: "הקודם",
+  cookNext: "הבא",
+  cookFinish: "סיום",
+  cookDone: "סיימנו. בתיאבון!",
+  cookDoneHelp: "טיימרים שרצים ממשיכים עד שסוגרים אותם.",
+  cookBackToRecipe: "חזרה למתכון",
+  cookStartOver: "מההתחלה",
+  cookShowIngredients: "מצרכים",
+  cookCloseList: "סגירה",
+  cookTimer: "טיימר",
+  cookStartTimer: (len: string) => `טיימר של ${len}`,
+  cookRangeHint: (max: string) => `כדאי לבדוק עכשיו; לפי המתכון אפשר עד ${max}.`,
+  cookAddTimer: "הוספת טיימר",
+  cookStart: "הפעלה",
+  cookPause: "השהיה",
+  cookResume: "המשך",
+  cookCancel: "ביטול הטיימר",
+  cookPlusMinute: "+דקה",
+  cookTimeUp: "הזמן נגמר",
+  cookStopAlarm: "עצירה",
+  cookStepShort: (n: number) => `שלב ${n}`,
+  cookScreenOn: "המסך נשאר דלוק בזמן הבישול.",
+  cookKeepOpen: "כדי שהטיימרים יצלצלו, משאירים את הדף פתוח.",
+  cookNoSteps: "למתכון הזה עדיין אין שלבי הכנה.",
+  cookMinutes: (n: number) => (n === 1 ? "דקה אחת" : `${n} דקות`),
+  cookLen: (seconds: number) => {
+    if (seconds < 60) return `${seconds} שניות`;
+    const h = Math.floor(seconds / 3600);
+    const m = Math.round((seconds % 3600) / 60);
+    const hs = h === 1 ? "שעה" : h === 2 ? "שעתיים" : `${h} שעות`;
+    if (h === 0) return m === 1 ? "דקה" : `${m} דקות`;
+    return m === 0 ? hs : `${hs} ו-${m} דקות`;
+  },
 };
 
 const DICTS: Record<Lang, Dict> = { en, he };

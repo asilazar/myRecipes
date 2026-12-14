@@ -2,7 +2,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { supabase, photoUrl } from "@/lib/supabase";
-import { formatCookTime, localizeRecipe, type Recipe } from "@/lib/recipes";
+import {
+  formatCookTime,
+  lines,
+  localizeRecipe,
+  stripBullet,
+  stripStepNumber,
+  type Recipe,
+} from "@/lib/recipes";
 import { deleteRecipe, toggleFavorite } from "@/app/actions";
 import { getSettings } from "@/lib/settings";
 import {
@@ -16,24 +23,6 @@ import Icon from "@/components/Icon";
 import IngredientsCard from "@/components/IngredientsCard";
 import { getUnits } from "@/lib/units";
 import { recipeCost } from "@/lib/cost";
-
-// Free text split into one entry per non-empty line.
-function lines(text: string | null | undefined): string[] {
-  return (text ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-}
-
-// Drop numbering the cook typed ("1.", "2)", "Step 3:", "שלב 4 -"), since the page numbers the steps.
-function stripStepNumber(line: string): string {
-  return line.replace(/^(?:(?:step|שלב)\s*)?\d+\s*[.):\-–]?\s+/i, "") || line;
-}
-
-// Drop a bullet the cook typed ("-", "*", "•").
-function stripBullet(line: string): string {
-  return line.replace(/^[-*•·]\s+/, "") || line;
-}
 
 export default async function RecipeDetailPage({
   params,
@@ -172,6 +161,16 @@ export default async function RecipeDetailPage({
             </Link>
           ))}
         </div>
+
+        {steps.length > 0 && (
+          <Link
+            href={`/recipes/${recipe.id}/cook`}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 text-base font-medium text-white shadow-sm hover:bg-brand-700 md:inline-flex md:w-auto md:rounded-full md:py-3"
+          >
+            <Icon name="play" className="h-4 w-4" filled />
+            {tr.startCooking}
+          </Link>
+        )}
 
         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8">
           <IngredientsCard

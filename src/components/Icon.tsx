@@ -87,6 +87,40 @@ const PATHS: Record<string, React.ReactNode> = {
     </>
   ),
   chevronDown: <path d="M6 9l6 6 6-6" />,
+  chevronLeft: <path d="M15 6l-6 6 6 6" />,
+  chevronRight: <path d="M9 6l6 6-6 6" />,
+  play: <path d="M7 4v16l13-8z" />,
+  pause: (
+    <>
+      <path d="M7 5h3v14H7z" />
+      <path d="M14 5h3v14h-3z" />
+    </>
+  ),
+  x: (
+    <>
+      <path d="M18 6L6 18" />
+      <path d="M6 6l12 12" />
+    </>
+  ),
+  check: <path d="M5 12l5 5L20 7" />,
+  timer: (
+    <>
+      <circle cx="12" cy="13" r="7" />
+      <path d="M12 10v3l2 2" />
+      <path d="M7 4L4 6" />
+      <path d="M17 4l3 2" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M9 6h11" />
+      <path d="M9 12h11" />
+      <path d="M9 18h11" />
+      <path d="M5 6v.01" />
+      <path d="M5 12v.01" />
+      <path d="M5 18v.01" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;
