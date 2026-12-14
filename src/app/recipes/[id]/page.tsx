@@ -10,6 +10,8 @@ import {
   type Ingredient,
   type RecipeIngredient,
 } from "@/lib/ingredients";
+import { getLang } from "@/lib/lang";
+import { ingredientName, t, unitLabel } from "@/lib/i18n";
 
 export default async function RecipeDetailPage({
   params,
@@ -17,6 +19,8 @@ export default async function RecipeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const lang = await getLang();
+  const tr = t(lang);
   const [recipeRes, itemsRes, settings] = await Promise.all([
     supabase.from("recipes").select("*").eq("id", id).maybeSingle(),
     supabase
@@ -59,39 +63,39 @@ export default async function RecipeDetailPage({
   return (
     <article className="max-w-3xl">
       <div className="flex items-start justify-between gap-4 mb-4">
-        <h1 className="text-3xl font-semibold tracking-tight">{recipe.title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight" dir="auto">{recipe.title}</h1>
         <div className="flex items-center gap-2 shrink-0">
           <form action={toggle}>
             <button
               type="submit"
               className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-50"
-              title={recipe.is_favorite ? "Remove from favorites" : "Add to favorites"}
+              title={recipe.is_favorite ? tr.removeFromFavorites : tr.addToFavorites}
             >
-              {recipe.is_favorite ? "★ Favorite" : "☆ Favorite"}
+              {recipe.is_favorite ? tr.favoriteOn : tr.favoriteOff}
             </button>
           </form>
           <Link
             href={`/recipes/${recipe.id}/edit`}
             className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-50"
           >
-            Edit
+            {tr.edit}
           </Link>
           <form action={remove}>
             <button
               type="submit"
               className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
             >
-              Delete
+              {tr.delete}
             </button>
           </form>
         </div>
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-neutral-600">
-        {formatCookTime(recipe.cook_time_minutes) && (
-          <span>⏱ {formatCookTime(recipe.cook_time_minutes)}</span>
+        {formatCookTime(recipe.cook_time_minutes, lang) && (
+          <span>⏱ {formatCookTime(recipe.cook_time_minutes, lang)}</span>
         )}
-        {recipe.servings && <span>🍽 Serves {recipe.servings}</span>}
+        {recipe.servings && <span>🍽 {tr.serves(recipe.servings)}</span>}
         {recipe.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {recipe.tags.map((t) => (
@@ -99,6 +103,7 @@ export default async function RecipeDetailPage({
                 key={t}
                 href={`/?tag=${encodeURIComponent(t)}`}
                 className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                dir="auto"
               >
                 {t}
               </Link>
@@ -122,15 +127,15 @@ export default async function RecipeDetailPage({
 
       {hasCosting && (
         <section className="mb-8 rounded-lg border border-neutral-200 bg-white p-5">
-          <h2 className="text-lg font-semibold mb-3">Cost breakdown</h2>
+          <h2 className="text-lg font-semibold mb-3">{tr.costBreakdown}</h2>
           {items.length > 0 && (
             <table className="w-full text-sm mb-3">
-              <thead className="text-left text-neutral-500">
+              <thead className="text-start text-neutral-500">
                 <tr>
-                  <th className="pb-2 font-medium">Ingredient</th>
-                  <th className="pb-2 font-medium text-right">Qty</th>
-                  <th className="pb-2 font-medium text-right">Unit price</th>
-                  <th className="pb-2 font-medium text-right">Line total</th>
+                  <th className="pb-2 font-medium text-start">{tr.ingredient}</th>
+                  <th className="pb-2 font-medium text-end">{tr.qty}</th>
+                  <th className="pb-2 font-medium text-end">{tr.unitPrice}</th>
+                  <th className="pb-2 font-medium text-end">{tr.lineTotal}</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,20 +145,20 @@ export default async function RecipeDetailPage({
                   return (
                     <tr key={it.id} className="border-t border-neutral-100">
                       <td className="py-1.5">
-                        {it.ingredient?.name ?? "(deleted)"}
+                        {it.ingredient ? ingredientName(it.ingredient, lang) : tr.deleted}
                         {it.notes && (
-                          <span className="text-xs text-neutral-500 ml-2">
+                          <span className="text-xs text-neutral-500 ms-2" dir="auto">
                             {it.notes}
                           </span>
                         )}
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
-                        {Number(it.quantity)} {it.ingredient?.unit}
+                      <td className="py-1.5 text-end tabular-nums">
+                        {Number(it.quantity)} {unitLabel(it.ingredient?.unit, lang)}
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
+                      <td className="py-1.5 text-end tabular-nums">
                         {formatMoney(unit, settings.currency)}
                       </td>
-                      <td className="py-1.5 text-right tabular-nums">
+                      <td className="py-1.5 text-end tabular-nums">
                         {formatMoney(lineCents, settings.currency)}
                       </td>
                     </tr>
@@ -164,19 +169,19 @@ export default async function RecipeDetailPage({
           )}
           <dl className="space-y-1 text-sm border-t border-neutral-200 pt-3">
             <div className="flex justify-between">
-              <dt className="text-neutral-600">Ingredients</dt>
+              <dt className="text-neutral-600">{tr.ingredients}</dt>
               <dd className="tabular-nums">
                 {formatMoney(ingredientsTotalCents, settings.currency)}
               </dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-neutral-600">
-                My time{" "}
+                {tr.myTime}{" "}
                 {recipe.cook_time_minutes
-                  ? `(${recipe.cook_time_minutes} min @ ${formatMoney(
-                      settings.hourly_rate_cents,
-                      settings.currency
-                    )}/h)`
+                  ? tr.myTimeDetail(
+                      recipe.cook_time_minutes,
+                      formatMoney(settings.hourly_rate_cents, settings.currency)
+                    )
                   : ""}
               </dt>
               <dd className="tabular-nums">
@@ -184,14 +189,14 @@ export default async function RecipeDetailPage({
               </dd>
             </div>
             <div className="flex justify-between font-semibold border-t border-neutral-200 pt-2 mt-2">
-              <dt>Total</dt>
+              <dt>{tr.total}</dt>
               <dd className="tabular-nums">
                 {formatMoney(totalCents, settings.currency)}
               </dd>
             </div>
             {perServingCents !== null && (
               <div className="flex justify-between text-neutral-600">
-                <dt>Per serving</dt>
+                <dt>{tr.perServing}</dt>
                 <dd className="tabular-nums">
                   {formatMoney(perServingCents, settings.currency)}
                 </dd>
@@ -203,14 +208,14 @@ export default async function RecipeDetailPage({
 
       <div className="grid md:grid-cols-[1fr_2fr] gap-8">
         <section>
-          <h2 className="text-lg font-semibold mb-3">Ingredients</h2>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
+          <h2 className="text-lg font-semibold mb-3">{tr.ingredients}</h2>
+          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dir="auto">
             {recipe.ingredients || "—"}
           </pre>
         </section>
         <section>
-          <h2 className="text-lg font-semibold mb-3">Instructions</h2>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
+          <h2 className="text-lg font-semibold mb-3">{tr.instructions}</h2>
+          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dir="auto">
             {recipe.instructions || "—"}
           </pre>
         </section>

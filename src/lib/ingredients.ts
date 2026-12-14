@@ -1,6 +1,7 @@
 export type Ingredient = {
   id: string;
   name: string;
+  name_he: string | null;
   unit: string;
   unit_price_cents: number;
   notes: string | null;

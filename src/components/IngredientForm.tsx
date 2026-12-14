@@ -1,44 +1,66 @@
 import { UNIT_OPTIONS, type Ingredient } from "@/lib/ingredients";
+import { t, unitLabel, type Lang } from "@/lib/i18n";
 
 type Props = {
   action: (formData: FormData) => void | Promise<void>;
   initial?: Ingredient;
   submitLabel: string;
   currencySymbol: string;
+  lang: Lang;
 };
 
-export default function IngredientForm({ action, initial, submitLabel, currencySymbol }: Props) {
+export default function IngredientForm({
+  action,
+  initial,
+  submitLabel,
+  currencySymbol,
+  lang,
+}: Props) {
+  const tr = t(lang);
   return (
     <form action={action} className="space-y-5 max-w-lg">
       <label className="block">
         <span className="block text-sm font-medium mb-1">
-          Name <span className="text-red-600">*</span>
+          {tr.name} <span className="text-red-600">*</span>
         </span>
         <input
           name="name"
           required
           defaultValue={initial?.name ?? ""}
           className="input"
-          placeholder="e.g. Flour"
+          dir="ltr"
+          placeholder={tr.namePlaceholder}
+        />
+      </label>
+
+      <label className="block">
+        <span className="block text-sm font-medium mb-1">{tr.nameHe}</span>
+        <input
+          name="name_he"
+          defaultValue={initial?.name_he ?? ""}
+          className="input"
+          dir="rtl"
+          lang="he"
+          placeholder={tr.nameHePlaceholder}
         />
       </label>
 
       <div className="grid grid-cols-2 gap-4">
         <label className="block">
-          <span className="block text-sm font-medium mb-1">Unit</span>
+          <span className="block text-sm font-medium mb-1">{tr.unit}</span>
           <select
             name="unit"
             defaultValue={initial?.unit ?? "g"}
             className="input"
           >
             {UNIT_OPTIONS.map((u) => (
-              <option key={u} value={u}>{u}</option>
+              <option key={u} value={u}>{unitLabel(u, lang)}</option>
             ))}
           </select>
         </label>
         <label className="block">
           <span className="block text-sm font-medium mb-1">
-            Price per unit ({currencySymbol})
+            {tr.pricePerUnitWithSymbol(currencySymbol)}
           </span>
           <input
             name="unit_price"
@@ -55,13 +77,14 @@ export default function IngredientForm({ action, initial, submitLabel, currencyS
       </div>
 
       <label className="block">
-        <span className="block text-sm font-medium mb-1">Notes</span>
+        <span className="block text-sm font-medium mb-1">{tr.notes}</span>
         <textarea
           name="notes"
           rows={3}
           defaultValue={initial?.notes ?? ""}
           className="input"
-          placeholder="Brand, source, bulk pricing details…"
+          dir="auto"
+          placeholder={tr.notesPlaceholder}
         />
       </label>
 

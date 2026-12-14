@@ -1,6 +1,7 @@
 import type { Recipe } from "@/lib/recipes";
 import type { Ingredient, RecipeIngredient } from "@/lib/ingredients";
 import CostedItemsEditor from "./CostedItemsEditor";
+import { t, type Lang } from "@/lib/i18n";
 
 type Props = {
   action: (formData: FormData) => void | Promise<void>;
@@ -8,6 +9,7 @@ type Props = {
   initialRecipeIngredients?: RecipeIngredient[];
   ingredients: Ingredient[];
   submitLabel: string;
+  lang: Lang;
 };
 
 export default function RecipeForm({
@@ -16,21 +18,24 @@ export default function RecipeForm({
   initialRecipeIngredients,
   ingredients,
   submitLabel,
+  lang,
 }: Props) {
+  const tr = t(lang);
   return (
     <form action={action} className="space-y-5 max-w-2xl">
-      <Field label="Title" required>
+      <Field label={tr.title} required>
         <input
           name="title"
           required
           defaultValue={initial?.title ?? ""}
           className="input"
-          placeholder="e.g. Shakshuka"
+          dir="auto"
+          placeholder={tr.titlePlaceholder}
         />
       </Field>
 
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Servings">
+        <Field label={tr.servings}>
           <input
             name="servings"
             type="number"
@@ -39,7 +44,7 @@ export default function RecipeForm({
             className="input"
           />
         </Field>
-        <Field label="Cook time (minutes)">
+        <Field label={tr.cookTime}>
           <input
             name="cook_time_minutes"
             type="number"
@@ -50,46 +55,50 @@ export default function RecipeForm({
         </Field>
       </div>
 
-      <Field label="Tags (comma-separated)">
+      <Field label={tr.tags}>
         <input
           name="tags"
           defaultValue={initial?.tags.join(", ") ?? ""}
           className="input"
-          placeholder="breakfast, vegetarian, quick"
+          dir="auto"
+          placeholder={tr.tagsPlaceholder}
         />
       </Field>
 
-      <Field label="Ingredients (free text)">
+      <Field label={tr.ingredientsFreeText}>
         <textarea
           name="ingredients"
           rows={8}
           defaultValue={initial?.ingredients ?? ""}
           className="input font-mono text-sm"
-          placeholder={"2 eggs\n1 onion, diced\n..."}
+          dir="auto"
+          placeholder={tr.ingredientsPlaceholder}
         />
       </Field>
 
       <div>
         <span className="block text-sm font-medium mb-2">
-          Costed ingredients (for price calculation)
+          {tr.costedIngredients}
         </span>
         <CostedItemsEditor
           ingredients={ingredients}
           initial={initialRecipeIngredients}
+          lang={lang}
         />
       </div>
 
-      <Field label="Instructions">
+      <Field label={tr.instructions}>
         <textarea
           name="instructions"
           rows={10}
           defaultValue={initial?.instructions ?? ""}
           className="input"
-          placeholder="Step 1..."
+          dir="auto"
+          placeholder={tr.instructionsPlaceholder}
         />
       </Field>
 
-      <Field label="Photo">
+      <Field label={tr.photo}>
         <input
           name="photo"
           type="file"
@@ -98,7 +107,7 @@ export default function RecipeForm({
         />
         {initial?.photo_path && (
           <p className="text-xs text-neutral-500 mt-1">
-            Uploading a new photo will replace the existing one.
+            {tr.photoReplaceNote}
           </p>
         )}
       </Field>
@@ -109,7 +118,7 @@ export default function RecipeForm({
           name="is_favorite"
           defaultChecked={initial?.is_favorite ?? false}
         />
-        Mark as favorite
+        {tr.markFavorite}
       </label>
 
       <div className="flex gap-3 pt-2">

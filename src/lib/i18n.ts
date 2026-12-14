@@ -1,0 +1,243 @@
+// Interface text in Hebrew and English. Hebrew is the default language.
+// This file has no server-only imports, so client components can use it too.
+
+export type Lang = "he" | "en";
+export const LANGS: Lang[] = ["he", "en"];
+export const DEFAULT_LANG: Lang = "he";
+export const LANG_COOKIE = "lang";
+
+export function isLang(v: unknown): v is Lang {
+  return v === "he" || v === "en";
+}
+
+export function dirOf(lang: Lang): "rtl" | "ltr" {
+  return lang === "he" ? "rtl" : "ltr";
+}
+
+const en = {
+  appDescription: "My personal recipe collection",
+  navRecipes: "Recipes",
+  navFavorites: "Favorites",
+  navIngredients: "Ingredients",
+  navSettings: "Settings",
+  navNew: "+ New",
+  switchTo: "עברית",
+  switchToTitle: "החלפה לעברית",
+
+  searchPlaceholder: "Search by title, ingredients, instructions…",
+  search: "Search",
+  errorLoadingRecipes: "Error loading recipes:",
+  noRecipesMatch: "No recipes match that filter.",
+  noRecipesYet: "No recipes yet.",
+  addFirstRecipe: "Add your first recipe",
+  noPhoto: "No photo",
+  favorite: "Favorite",
+  serves: (n: number) => `Serves ${n}`,
+
+  removeFromFavorites: "Remove from favorites",
+  addToFavorites: "Add to favorites",
+  favoriteOn: "★ Favorite",
+  favoriteOff: "☆ Favorite",
+  edit: "Edit",
+  delete: "Delete",
+  costBreakdown: "Cost breakdown",
+  ingredient: "Ingredient",
+  qty: "Qty",
+  unitPrice: "Unit price",
+  lineTotal: "Line total",
+  deleted: "(deleted)",
+  ingredients: "Ingredients",
+  myTime: "My time",
+  myTimeDetail: (minutes: number, rate: string) => `(${minutes} min @ ${rate}/h)`,
+  total: "Total",
+  perServing: "Per serving",
+  instructions: "Instructions",
+
+  newRecipe: "New recipe",
+  editRecipe: "Edit recipe",
+  createRecipe: "Create recipe",
+  saveChanges: "Save changes",
+  title: "Title",
+  titlePlaceholder: "e.g. Shakshuka",
+  servings: "Servings",
+  cookTime: "Cook time (minutes)",
+  tags: "Tags (comma-separated)",
+  tagsPlaceholder: "breakfast, vegetarian, quick",
+  ingredientsFreeText: "Ingredients (free text)",
+  ingredientsPlaceholder: "2 eggs\n1 onion, diced\n...",
+  costedIngredients: "Costed ingredients (for price calculation)",
+  instructionsPlaceholder: "Step 1...",
+  photo: "Photo",
+  photoReplaceNote: "Uploading a new photo will replace the existing one.",
+  markFavorite: "Mark as favorite",
+
+  noIngredientsForCosting: "You don't have any ingredients yet.",
+  addOne: "Add one",
+  toStartCosting: "to start costing this recipe.",
+  noCostedRows: "No costed ingredients. Click + Add to include one.",
+  notes: "Notes",
+  optional: "optional",
+  remove: "Remove",
+  addIngredient: "+ Add ingredient",
+
+  ingredientsTitle: "Ingredients",
+  newIngredientButton: "+ New ingredient",
+  noIngredientsYet: "No ingredients yet. Add your first one to start costing recipes.",
+  name: "Name",
+  nameColumn: "Name",
+  nameHe: "Hebrew name",
+  nameHePlaceholder: "e.g. קמח",
+  unit: "Unit",
+  pricePerUnit: "Price / unit",
+  pricePerUnitWithSymbol: (s: string) => `Price per unit (${s})`,
+  namePlaceholder: "e.g. Flour",
+  notesPlaceholder: "Brand, source, bulk pricing details…",
+  newIngredient: "New ingredient",
+  editIngredient: "Edit ingredient",
+  createIngredient: "Create ingredient",
+
+  settingsTitle: "Settings",
+  currency: "Currency",
+  hourlyRate: (s: string) => `My hourly rate (${s} per hour)`,
+  hourlyRateHelp: "Used to compute labor cost: cook time × hourly rate.",
+  saveSettings: "Save settings",
+
+  minutes: "min",
+  hours: "h",
+};
+
+export type Dict = typeof en;
+
+const he: Dict = {
+  appDescription: "אוסף המתכונים שלי",
+  navRecipes: "מתכונים",
+  navFavorites: "מועדפים",
+  navIngredients: "מצרכים",
+  navSettings: "הגדרות",
+  navNew: "+ חדש",
+  switchTo: "English",
+  switchToTitle: "Switch to English",
+
+  searchPlaceholder: "חיפוש לפי שם, מצרכים או אופן הכנה…",
+  search: "חיפוש",
+  errorLoadingRecipes: "שגיאה בטעינת המתכונים:",
+  noRecipesMatch: "אין מתכונים שמתאימים לסינון.",
+  noRecipesYet: "עדיין אין מתכונים.",
+  addFirstRecipe: "הוספת המתכון הראשון",
+  noPhoto: "אין תמונה",
+  favorite: "מועדף",
+  serves: (n: number) => `${n} מנות`,
+
+  removeFromFavorites: "הסרה מהמועדפים",
+  addToFavorites: "הוספה למועדפים",
+  favoriteOn: "★ מועדף",
+  favoriteOff: "☆ מועדף",
+  edit: "עריכה",
+  delete: "מחיקה",
+  costBreakdown: "פירוט עלויות",
+  ingredient: "מצרך",
+  qty: "כמות",
+  unitPrice: "מחיר ליחידה",
+  lineTotal: "סה״כ לשורה",
+  deleted: "(נמחק)",
+  ingredients: "מצרכים",
+  myTime: "הזמן שלי",
+  myTimeDetail: (minutes: number, rate: string) => `(${minutes} דק׳ × ${rate} לשעה)`,
+  total: "סה״כ",
+  perServing: "למנה",
+  instructions: "אופן ההכנה",
+
+  newRecipe: "מתכון חדש",
+  editRecipe: "עריכת מתכון",
+  createRecipe: "יצירת מתכון",
+  saveChanges: "שמירת שינויים",
+  title: "שם המתכון",
+  titlePlaceholder: "למשל: שקשוקה",
+  servings: "מספר מנות",
+  cookTime: "זמן הכנה (בדקות)",
+  tags: "תגיות (מופרדות בפסיק)",
+  tagsPlaceholder: "ארוחת בוקר, צמחוני, מהיר",
+  ingredientsFreeText: "מצרכים (טקסט חופשי)",
+  ingredientsPlaceholder: "2 ביצים\nבצל אחד, קצוץ\n...",
+  costedIngredients: "מצרכים לחישוב מחיר",
+  instructionsPlaceholder: "שלב 1...",
+  photo: "תמונה",
+  photoReplaceNote: "העלאת תמונה חדשה תחליף את הקיימת.",
+  markFavorite: "סימון כמועדף",
+
+  noIngredientsForCosting: "עדיין אין לך מצרכים.",
+  addOne: "אפשר להוסיף מצרך",
+  toStartCosting: "כדי לחשב את עלות המתכון.",
+  noCostedRows: "אין מצרכים לחישוב. אפשר להוסיף עם הכפתור למטה.",
+  notes: "הערות",
+  optional: "לא חובה",
+  remove: "הסרה",
+  addIngredient: "+ הוספת מצרך",
+
+  ingredientsTitle: "מצרכים",
+  newIngredientButton: "+ מצרך חדש",
+  noIngredientsYet: "עדיין אין מצרכים. אפשר להוסיף את הראשון ולהתחיל לחשב עלויות.",
+  name: "שם (באנגלית)",
+  nameColumn: "שם",
+  nameHe: "שם בעברית",
+  nameHePlaceholder: "למשל: קמח",
+  unit: "יחידה",
+  pricePerUnit: "מחיר ליחידה",
+  pricePerUnitWithSymbol: (s: string) => `מחיר ליחידה (${s})`,
+  namePlaceholder: "e.g. Flour",
+  notesPlaceholder: "מותג, מקור, מחיר בכמות גדולה…",
+  newIngredient: "מצרך חדש",
+  editIngredient: "עריכת מצרך",
+  createIngredient: "יצירת מצרך",
+
+  settingsTitle: "הגדרות",
+  currency: "מטבע",
+  hourlyRate: (s: string) => `התעריף השעתי שלי (${s} לשעה)`,
+  hourlyRateHelp: "משמש לחישוב עלות העבודה: זמן הכנה × תעריף שעתי.",
+  saveSettings: "שמירת הגדרות",
+
+  minutes: "דק׳",
+  hours: "שע׳",
+};
+
+const DICTS: Record<Lang, Dict> = { en, he };
+
+export function t(lang: Lang): Dict {
+  return DICTS[lang];
+}
+
+// Units are stored in English; only their label changes.
+const UNIT_LABELS_HE: Record<string, string> = {
+  g: "גרם",
+  kg: "ק״ג",
+  ml: "מ״ל",
+  l: "ליטר",
+  each: "יח׳",
+  tsp: "כפית",
+  tbsp: "כף",
+  cup: "כוס",
+  oz: "אונקייה",
+  lb: "ליברה",
+};
+
+export function unitLabel(unit: string | null | undefined, lang: Lang): string {
+  if (!unit) return "";
+  return lang === "he" ? UNIT_LABELS_HE[unit] ?? unit : unit;
+}
+
+// The Hebrew name when the site is in Hebrew and one is set, otherwise the English name.
+export function ingredientName(
+  i: { name: string; name_he?: string | null },
+  lang: Lang
+): string {
+  return lang === "he" && i.name_he ? i.name_he : i.name;
+}
+
+export function sortIngredients<T extends { name: string; name_he?: string | null }>(
+  list: T[],
+  lang: Lang
+): T[] {
+  return [...list].sort((a, b) =>
+    ingredientName(a, lang).localeCompare(ingredientName(b, lang), lang)
+  );
+}
