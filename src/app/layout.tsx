@@ -6,6 +6,8 @@ import "./globals.css";
 import { BottomNav, TopNav, type NavLabels } from "@/components/Nav";
 import Icon from "@/components/Icon";
 import { getLang } from "@/lib/lang";
+import { getCurrentUser } from "@/lib/auth";
+import UserMenu from "@/components/UserMenu";
 import { dirOf, t } from "@/lib/i18n";
 
 // Rubik covers both Hebrew and Latin letters.
@@ -38,7 +40,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
+  const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
   const tr = t(lang);
   const labels: NavLabels = {
     recipes: tr.navRecipes,
@@ -72,6 +74,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Icon name="plus" className="h-4 w-4" />
                 {tr.navNewShort}
               </Link>
+              <UserMenu
+                user={user}
+                labels={{ signInShort: tr.signInShort, signIn: tr.signIn, signOut: tr.signOut }}
+              />
             </div>
           </div>
         </header>

@@ -5,11 +5,19 @@ import type { Ingredient } from "@/lib/ingredients";
 import { connection } from "next/server";
 import { getLang } from "@/lib/lang";
 import { sortIngredients, t } from "@/lib/i18n";
+import { getCurrentUser } from "@/lib/auth";
+import SignInPrompt from "@/components/SignInPrompt";
 
 export default async function NewRecipePage() {
   // Read the database on every visit, so changes made outside the site show up.
   await connection();
-  const lang = await getLang();
+  const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
+  if (!user) {
+    const tr = t(lang);
+    return (
+      <SignInPrompt title={tr.signInToAdd} help={tr.signInToAddHelp} button={tr.signIn} next="/recipes/new" />
+    );
+  }
   const { data } = await supabase.from("ingredients").select("*").order("name");
   const ingredients: Ingredient[] = sortIngredients(data ?? [], lang);
   return (
