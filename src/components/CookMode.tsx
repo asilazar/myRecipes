@@ -123,6 +123,7 @@ export default function CookMode({
   // ---- Sound and vibration ---------------------------------------------------
 
   const audioRef = useRef<AudioContext | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   // Phones only allow sound after a tap, so every button that may lead to a
   // timer calls this first.
@@ -301,7 +302,7 @@ export default function CookMode({
       unlockAudio();
       setCustomOpen(false);
       setIndex(Math.min(Math.max(-1, to), steps.length));
-      window.scrollTo({ top: 0 });
+      scrollRef.current?.scrollTo({ top: 0 });
     },
     [steps.length, unlockAudio]
   );
@@ -655,9 +656,8 @@ export default function CookMode({
     );
   }
 
-  // Timers from other steps (and finished ones) stay in view at the bottom.
+  // Timers stay in view at the bottom, except the ones already shown under this step.
   const trayTimers = timers.filter((x) => {
-    if (x.state === "ringing") return true;
     if (index < 0 || index >= steps.length) return true;
     return x.step !== index || x.id.startsWith("c-");
   });
@@ -731,7 +731,12 @@ export default function CookMode({
       )}
 
       {/* Step */}
-      <div className="flex-1 overflow-y-auto" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <div className="mx-auto max-w-3xl px-4 py-6">{body}</div>
       </div>
 
