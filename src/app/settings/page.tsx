@@ -4,15 +4,18 @@ import { updateSettings } from "./actions";
 import { connection } from "next/server";
 import { getLang } from "@/lib/lang";
 import { LANGS, t } from "@/lib/i18n";
-import { setLanguage } from "../lang-actions";
+import { setLanguage, setUnits } from "../lang-actions";
+import { getUnits } from "@/lib/units";
+import { UNIT_SYSTEMS } from "@/lib/scale";
 
 const CURRENCIES = ["ILS", "USD", "EUR", "GBP"];
 
 export default async function SettingsPage() {
   // Read the database on every visit, so changes made outside the site show up.
   await connection();
-  const lang = await getLang();
+  const [lang, units] = await Promise.all([getLang(), getUnits()]);
   const tr = t(lang);
+  const unitNames = { original: tr.unitOriginal, metric: tr.unitMetric, us: tr.unitUs };
   const settings = await getSettings();
   return (
     <div>
@@ -40,6 +43,29 @@ export default async function SettingsPage() {
           ))}
         </div>
         <p className="text-xs text-stone-500 mt-1">{tr.languageHelp}</p>
+      </section>
+
+      <section className="mb-8 max-w-lg">
+        <h2 className="block text-sm font-medium mb-1">{tr.unitsLabel}</h2>
+        <div className="flex flex-wrap gap-2">
+          {UNIT_SYSTEMS.map((u) => (
+            <form key={u} action={setUnits}>
+              <input type="hidden" name="units" value={u} />
+              <button
+                type="submit"
+                aria-pressed={u === units}
+                className={`chip ${
+                  u === units
+                    ? "bg-brand-600 text-white"
+                    : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"
+                }`}
+              >
+                {unitNames[u]}
+              </button>
+            </form>
+          ))}
+        </div>
+        <p className="text-xs text-stone-500 mt-1">{tr.unitsHelp}</p>
       </section>
       <form action={updateSettings} className="space-y-5 max-w-lg">
         <label className="block">

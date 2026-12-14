@@ -13,6 +13,9 @@ import {
 import { getLang } from "@/lib/lang";
 import { ingredientName, t, unitLabel } from "@/lib/i18n";
 import Icon from "@/components/Icon";
+import IngredientsCard from "@/components/IngredientsCard";
+import { getUnits } from "@/lib/units";
+import { recipeCost } from "@/lib/cost";
 
 // Free text split into one entry per non-empty line.
 function lines(text: string | null | undefined): string[] {
@@ -38,7 +41,7 @@ export default async function RecipeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const lang = await getLang();
+  const [lang, units] = await Promise.all([getLang(), getUnits()]);
   const tr = t(lang);
   const [recipeRes, itemsRes, settings] = await Promise.all([
     supabase.from("recipes").select("*").eq("id", id).maybeSingle(),
@@ -66,14 +69,11 @@ export default async function RecipeDetailPage({
     await deleteRecipe(recipe.id);
   };
 
-  const ingredientsTotalCents = items.reduce((sum, it) => {
-    const unit = it.ingredient?.unit_price_cents ?? 0;
-    return sum + Math.round(unit * Number(it.quantity));
-  }, 0);
-  const laborCents = recipe.cook_time_minutes
-    ? Math.round((recipe.cook_time_minutes / 60) * settings.hourly_rate_cents)
-    : 0;
-  const totalCents = ingredientsTotalCents + laborCents;
+  const {
+    ingredientsCents: ingredientsTotalCents,
+    laborCents,
+    totalCents,
+  } = recipeCost(items, recipe.cook_time_minutes, settings.hourly_rate_cents);
   const perServingCents =
     recipe.servings && recipe.servings > 0
       ? Math.round(totalCents / recipe.servings)
@@ -174,21 +174,25 @@ export default async function RecipeDetailPage({
         </div>
 
         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8">
-          <section className="card p-5 md:sticky md:top-24 md:self-start">
-            <h2 className="mb-3 text-lg font-semibold">{tr.ingredients}</h2>
-            {ingredientLines.length > 0 ? (
-              <ul className="space-y-2 text-[15px] leading-relaxed">
-                {ingredientLines.map((l, n) => (
-                  <li key={n} className="flex gap-3" dir="auto">
-                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
-                    <span>{l}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-stone-500">—</p>
-            )}
-          </section>
+          <IngredientsCard
+            lines={ingredientLines}
+            baseServings={recipe.servings}
+            initialUnits={units}
+            labels={{
+              ingredients: tr.ingredients,
+              servingsLabel: tr.servingsLabel,
+              amountLabel: tr.amountLabel,
+              fewer: tr.fewer,
+              more: tr.more,
+              reset: tr.reset,
+              unitsLabel: tr.unitsLabel,
+              unitOriginal: tr.unitOriginal,
+              unitMetric: tr.unitMetric,
+              unitUs: tr.unitUs,
+              cupsApprox: tr.cupsApprox,
+              stepsNotScaled: tr.stepsNotScaled,
+            }}
+          />
 
           <section>
             <h2 className="mb-3 text-lg font-semibold">{tr.instructions}</h2>

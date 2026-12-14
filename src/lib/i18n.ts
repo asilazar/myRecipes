@@ -108,6 +108,21 @@ const en = {
 
   minutes: "min",
   hours: "h",
+
+  servingsLabel: "Servings",
+  amountLabel: "Amount",
+  fewer: "Fewer",
+  more: "More",
+  reset: "Reset",
+  unitsLabel: "Units",
+  unitOriginal: "As written",
+  unitMetric: "Grams & ml",
+  unitUs: "Cups & spoons",
+  cupsApprox: "Cups for weighed ingredients are approximate.",
+  stepsNotScaled: "Amounts in the steps stay as written.",
+  unitsHelp: "How ingredient amounts show on recipe pages. You can also change it on each recipe.",
+  priceTotal: "Total",
+  priceIngredients: "Ingredients",
 };
 
 export type Dict = typeof en;
@@ -206,6 +221,21 @@ const he: Dict = {
 
   minutes: "דק׳",
   hours: "שע׳",
+
+  servingsLabel: "מנות",
+  amountLabel: "כמות",
+  fewer: "פחות",
+  more: "יותר",
+  reset: "איפוס",
+  unitsLabel: "יחידות",
+  unitOriginal: "כמו במתכון",
+  unitMetric: "גרם ומ״ל",
+  unitUs: "כוסות וכפיות",
+  cupsApprox: "הכמויות בכוסות למצרכים שנשקלו הן בקירוב.",
+  stepsNotScaled: "הכמויות בשלבי ההכנה נשארות כמו במתכון.",
+  unitsHelp: "איך כמויות המצרכים מוצגות בדפי המתכונים. אפשר לשנות גם בכל מתכון.",
+  priceTotal: "סה״כ",
+  priceIngredients: "מצרכים",
 };
 
 const DICTS: Record<Lang, Dict> = { en, he };
