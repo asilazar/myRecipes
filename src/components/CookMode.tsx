@@ -6,6 +6,7 @@ import Icon from "./Icon";
 import { dirOf, t, type Lang } from "@/lib/i18n";
 import { scaleLine, UNITS_COOKIE, type UnitSystem } from "@/lib/scale";
 import { findStepTimes, formatClock, type StepTime } from "@/lib/timers";
+import { headingOf } from "@/lib/recipes";
 
 type TimerState = "running" | "paused" | "ringing";
 
@@ -48,6 +49,7 @@ export default function CookMode({
   recipeId,
   title,
   steps,
+  sections,
   ingredientLines,
   baseServings,
   initialUnits,
@@ -56,6 +58,8 @@ export default function CookMode({
   recipeId: string;
   title: string;
   steps: string[];
+  /** The heading each step sits under, if the recipe has sections. */
+  sections?: (string | null)[];
   ingredientLines: string[];
   baseServings: number | null;
   initialUnits: UnitSystem;
@@ -86,7 +90,7 @@ export default function CookMode({
   const stepTimes = useMemo(() => steps.map((s) => findStepTimes(s)), [steps]);
   const factor = amount / base;
   const scaled = useMemo(
-    () => ingredientLines.map((l) => scaleLine(l, factor, units)),
+    () => ingredientLines.map((l) => (headingOf(l) !== null ? l : scaleLine(l, factor, units))),
     [ingredientLines, factor, units]
   );
 
@@ -365,6 +369,13 @@ export default function CookMode({
   const checklist = (
     <ul className="space-y-2">
       {scaled.map((line, n) => {
+        const heading = headingOf(line);
+        if (heading !== null)
+          return (
+            <li key={n} className="px-1 pt-3 text-sm font-semibold text-brand-700 first:pt-0" dir="auto">
+              {heading}
+            </li>
+          );
         const on = checked.has(n);
         return (
           <li key={n}>
@@ -616,7 +627,15 @@ export default function CookMode({
     const times = stepTimes[index];
     body = (
       <div className="space-y-6">
-        <div className="text-sm font-medium text-brand-700">{tr.cookStepOf(index + 1, steps.length)}</div>
+        <div className="text-sm font-medium text-brand-700">
+          {tr.cookStepOf(index + 1, steps.length)}
+          {sections?.[index] && (
+            <span className="text-stone-500" dir="auto">
+              {" · "}
+              {sections[index]}
+            </span>
+          )}
+        </div>
         <p className="text-2xl leading-snug md:text-3xl md:leading-snug" dir="auto">
           {stepText(text, times)}
         </p>

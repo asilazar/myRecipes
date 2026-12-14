@@ -6,8 +6,8 @@ import {
   formatCookTime,
   lines,
   localizeRecipe,
+  stepsOf,
   stripBullet,
-  stripStepNumber,
   type Recipe,
 } from "@/lib/recipes";
 import { deleteRecipe, toggleFavorite } from "@/app/actions";
@@ -21,6 +21,7 @@ import { getLang } from "@/lib/lang";
 import { ingredientName, t, unitLabel } from "@/lib/i18n";
 import Icon from "@/components/Icon";
 import IngredientsCard from "@/components/IngredientsCard";
+import RecipeNotes from "@/components/RecipeNotes";
 import { getUnits } from "@/lib/units";
 import { recipeCost } from "@/lib/cost";
 
@@ -71,7 +72,7 @@ export default async function RecipeDetailPage({
 
   const time = formatCookTime(recipe.cook_time_minutes, lang);
   const ingredientLines = lines(loc.ingredients).map(stripBullet);
-  const steps = lines(loc.instructions).map(stripStepNumber);
+  const steps = stepsOf(loc.instructions);
 
   return (
     <article className="mx-auto max-w-5xl">
@@ -198,13 +199,20 @@ export default async function RecipeDetailPage({
             {steps.length > 0 ? (
               <ol className="space-y-4">
                 {steps.map((step, n) => (
-                  <li key={n} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-medium text-white tabular-nums">
-                      {n + 1}
-                    </span>
-                    <p className="pt-0.5 text-[15px] leading-relaxed" dir="auto">
-                      {step}
-                    </p>
+                  <li key={n}>
+                    {step.section && step.section !== steps[n - 1]?.section && (
+                      <h3 className="mb-3 pt-2 font-semibold text-brand-700" dir="auto">
+                        {step.section}
+                      </h3>
+                    )}
+                    <div className="flex gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-medium text-white tabular-nums">
+                        {n + 1}
+                      </span>
+                      <p className="pt-0.5 text-[15px] leading-relaxed" dir="auto">
+                        {step.text}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -213,6 +221,8 @@ export default async function RecipeDetailPage({
             )}
           </section>
         </div>
+
+        {loc.notes && <RecipeNotes text={loc.notes} title={tr.notes} />}
 
         {hasCosting && (
           <details className="card group mt-6 p-5">
