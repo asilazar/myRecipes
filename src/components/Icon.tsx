@@ -8,7 +8,6 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6" />
     </>
   ),
-  check: <path d="M5 12l5 5L20 7" />,
   circleCheck: (
     <>
       <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" />
