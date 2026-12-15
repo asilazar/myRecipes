@@ -10,6 +10,8 @@ import Icon from "@/components/Icon";
 import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/ingredients";
 import { recipeCost } from "@/lib/cost";
+import { getCurrentUser } from "@/lib/auth";
+import { getMadeDates } from "@/lib/made";
 
 type SearchParams = { q?: string; fav?: string; tag?: string; auth_error?: string };
 
@@ -39,15 +41,19 @@ export default async function HomePage({
     query = query.or(`tags.cs.{${quoted}},tags_he.cs.{${quoted}}`);
   }
 
-  const [{ data, error }, tagsRes, itemsRes, settings] = await Promise.all([
+  const [{ data, error }, tagsRes, itemsRes, settings, user] = await Promise.all([
     query,
     supabase.from("recipes").select("tags, tags_he"),
     supabase
       .from("recipe_ingredients")
       .select("recipe_id, quantity, ingredient:ingredients(unit_price_cents)"),
     getSettings(),
+    getCurrentUser(),
   ]);
   const recipes: Recipe[] = error ? [] : ((data ?? []) as unknown as Recipe[]);
+
+  // The recipes the signed-in person has marked "I made this".
+  const madeDates = await getMadeDates(user?.id);
 
   // Costed ingredients of every recipe, for the prices on the cards.
   type CostRow = {
@@ -189,6 +195,15 @@ export default async function HomePage({
                         <Icon name="chef" className="h-9 w-9" />
                         <span className="text-xs">{tr.noPhoto}</span>
                       </div>
+                    )}
+                    {madeDates.has(r.id) && (
+                      <span
+                        title={tr.madeIt}
+                        className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-1 text-xs font-medium text-white shadow-sm"
+                      >
+                        <Icon name="check" className="h-3.5 w-3.5" />
+                        {tr.madeItShort}
+                      </span>
                     )}
                     {r.is_favorite && (
                       <span

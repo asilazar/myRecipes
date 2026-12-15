@@ -197,3 +197,16 @@ export async function toggleFavorite(id: string, next: boolean): Promise<void> {
   revalidatePath("/");
   revalidatePath(`/recipes/${id}`);
 }
+
+// "I made this": marks the recipe as cooked by the signed-in person, or clears the mark.
+export async function toggleMade(id: string, next: boolean): Promise<void> {
+  const { user, supabase } = await requireUser();
+  const { error } = next
+    ? await supabase
+        .from("recipe_cooks")
+        .upsert({ user_id: user.id, recipe_id: id, made_at: new Date().toISOString() })
+    : await supabase.from("recipe_cooks").delete().eq("user_id", user.id).eq("recipe_id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath(`/recipes/${id}`);
+}

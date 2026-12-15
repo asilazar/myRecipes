@@ -14,7 +14,8 @@ import {
 } from "@/lib/recipes";
 import { getCurrentUser } from "@/lib/auth";
 import Avatar from "@/components/Avatar";
-import { deleteRecipe, toggleFavorite } from "@/app/actions";
+import { deleteRecipe, toggleFavorite, toggleMade } from "@/app/actions";
+import { getMadeDates } from "@/lib/made";
 import { getSettings } from "@/lib/settings";
 import {
   formatMoney,
@@ -37,7 +38,7 @@ export default async function RecipeDetailPage({
   const { id } = await params;
   const [lang, units, user] = await Promise.all([getLang(), getUnits(), getCurrentUser()]);
   const tr = t(lang);
-  const [recipeRes, itemsRes, settings] = await Promise.all([
+  const [recipeRes, itemsRes, settings, madeDates] = await Promise.all([
     supabase.from("recipes").select(RECIPE_WITH_OWNER).eq("id", id).maybeSingle(),
     supabase
       .from("recipe_ingredients")
@@ -45,6 +46,7 @@ export default async function RecipeDetailPage({
       .eq("recipe_id", id)
       .order("position"),
     getSettings(),
+    getMadeDates(user?.id, [id]),
   ]);
 
   if (recipeRes.error || !recipeRes.data) notFound();
@@ -59,6 +61,21 @@ export default async function RecipeDetailPage({
   const toggle = async () => {
     "use server";
     await toggleFavorite(recipe.id, !recipe.is_favorite);
+  };
+  const madeAt = madeDates.get(recipe.id) ?? null;
+  const madeLabel = madeAt
+    ? tr.madeItOn(
+        new Intl.DateTimeFormat(lang === "he" ? "he-IL" : "en-GB", {
+          day: "numeric",
+          month: "short",
+          year: new Date(madeAt).getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+          timeZone: "Asia/Jerusalem",
+        }).format(new Date(madeAt))
+      )
+    : tr.madeIt;
+  const toggleMadeIt = async () => {
+    "use server";
+    await toggleMade(recipe.id, !madeAt);
   };
   const remove = async () => {
     "use server";
@@ -156,6 +173,23 @@ export default async function RecipeDetailPage({
         )}
 
         <div className="mt-4 flex flex-wrap gap-2">
+          {user && (
+            <form action={toggleMadeIt}>
+              <button
+                type="submit"
+                title={madeAt ? tr.unmarkMade : tr.markMade}
+                aria-pressed={!!madeAt}
+                className={`chip gap-1.5 transition-colors ${
+                  madeAt
+                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                    : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-300"
+                }`}
+              >
+                <Icon name={madeAt ? "check" : "circleCheck"} className="h-4 w-4" />
+                {madeLabel}
+              </button>
+            </form>
+          )}
           {time && (
             <span className="chip gap-1.5 bg-white ring-1 ring-stone-200">
               <Icon name="clock" className="h-4 w-4 text-brand-600" />
