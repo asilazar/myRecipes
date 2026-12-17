@@ -7,6 +7,8 @@ import { updateIngredient } from "../../actions";
 import IngredientForm from "@/components/IngredientForm";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { isSiteAdmin } from "@/lib/auth";
+import Link from "next/link";
 
 export default async function EditIngredientPage({
   params,
@@ -15,6 +17,16 @@ export default async function EditIngredientPage({
 }) {
   const { id } = await params;
   const lang = await getLang();
+  if (!(await isSiteAdmin())) {
+    return (
+      <div className="card mx-auto max-w-md p-6 text-center">
+        <p className="text-sm text-stone-700">{t(lang).onlyAdminCanEditPrices}</p>
+        <Link href="/ingredients" className="btn-secondary mt-4">
+          {t(lang).navIngredients}
+        </Link>
+      </div>
+    );
+  }
   const [{ data, error }, settings] = await Promise.all([
     supabase.from("ingredients").select("*").eq("id", id).maybeSingle(),
     getSettings(),
