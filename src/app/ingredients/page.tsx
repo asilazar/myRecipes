@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { formatMoney, type Ingredient } from "@/lib/ingredients";
 import { getSettings } from "@/lib/settings";
 import { deleteIngredient } from "./actions";
+import { isSiteAdmin } from "@/lib/auth";
 import { connection } from "next/server";
 import { getLang } from "@/lib/lang";
 import { ingredientName, sortIngredients, t, unitLabel } from "@/lib/i18n";
@@ -12,7 +13,7 @@ export default async function IngredientsPage() {
   await connection();
   const lang = await getLang();
   const tr = t(lang);
-  const settings = await getSettings();
+  const [settings, canEdit] = await Promise.all([getSettings(), isSiteAdmin()]);
   const { data, error } = await supabase
     .from("ingredients")
     .select("*")
@@ -23,12 +24,14 @@ export default async function IngredientsPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">{tr.ingredientsTitle}</h1>
-        <Link
-          href="/ingredients/new"
-          className="btn-primary"
-        >
-          {tr.newIngredientButton}
-        </Link>
+        {canEdit && (
+          <Link
+            href="/ingredients/new"
+            className="btn-primary"
+          >
+            {tr.newIngredientButton}
+          </Link>
+        )}
       </div>
 
       {error && (
@@ -61,12 +64,16 @@ export default async function IngredientsPage() {
                 return (
                   <tr key={i.id} className="border-t border-stone-100">
                     <td className="px-4 py-2">
-                      <Link
-                        href={`/ingredients/${i.id}/edit`}
-                        className="font-medium hover:underline"
-                      >
-                        {ingredientName(i, lang)}
-                      </Link>
+                      {canEdit ? (
+                        <Link
+                          href={`/ingredients/${i.id}/edit`}
+                          className="font-medium hover:underline"
+                        >
+                          {ingredientName(i, lang)}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{ingredientName(i, lang)}</span>
+                      )}
                       {lang === "he" && i.name_he && (
                         <span className="text-xs text-stone-400 ms-2" dir="ltr">
                           {i.name}
@@ -81,6 +88,7 @@ export default async function IngredientsPage() {
                       {formatMoney(i.unit_price_cents, settings.currency)}
                     </td>
                     <td className="px-4 py-2 text-end">
+                      {canEdit && (
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/ingredients/${i.id}/edit`}
@@ -97,6 +105,7 @@ export default async function IngredientsPage() {
                           </button>
                         </form>
                       </div>
+                      )}
                     </td>
                   </tr>
                 );

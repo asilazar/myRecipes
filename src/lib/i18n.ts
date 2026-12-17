@@ -32,6 +32,7 @@ const en = {
   onlyOwnerCanEdit: "Only the person who added this recipe can change it.",
   signInToEdit: "Sign in to change this recipe",
   signInError: "Signing in didn't work. Please try again.",
+  onlyAdminCanEditPrices: "Only the site's owner can change ingredient prices and cost settings.",
   allTags: "All",
   recipeCount: (n: number) => (n === 1 ? "1 recipe" : `${n} recipes`),
 
@@ -203,6 +204,7 @@ const he: Dict = {
   onlyOwnerCanEdit: "רק מי שהוסיף את המתכון יכול לשנות אותו.",
   signInToEdit: "התחברות כדי לשנות את המתכון",
   signInError: "ההתחברות לא הצליחה. אפשר לנסות שוב.",
+  onlyAdminCanEditPrices: "רק בעל האתר יכול לשנות מחירי מצרכים והגדרות עלות.",
   allTags: "הכול",
   recipeCount: (n: number) => (n === 1 ? "מתכון אחד" : `${n} מתכונים`),
 

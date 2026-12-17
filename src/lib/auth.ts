@@ -45,6 +45,16 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   };
 });
 
+// Whether the signed-in visitor may change ingredient prices and cost settings.
+// The database decides (public.is_site_admin), so the site and its rules agree.
+export const isSiteAdmin = cache(async (): Promise<boolean> => {
+  const user = await getCurrentUser();
+  if (!user) return false;
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("is_site_admin");
+  return !error && data === true;
+});
+
 // Only a path on this site, so a sign-in link can't send people elsewhere.
 export function safeNext(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
