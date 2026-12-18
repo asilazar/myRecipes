@@ -37,6 +37,7 @@ export default async function EditRecipePage({
         help={tr.onlyOwnerCanEdit}
         button={tr.signIn}
         next={`/recipes/${recipe.id}/edit`}
+        legal={{ before: tr.signInLegalBefore, terms: tr.signInLegalTerms, and: tr.signInLegalAnd, privacy: tr.signInLegalPrivacy }}
       />
     );
   }

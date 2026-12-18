@@ -15,7 +15,9 @@ export default async function NewRecipePage() {
   if (!user) {
     const tr = t(lang);
     return (
-      <SignInPrompt title={tr.signInToAdd} help={tr.signInToAddHelp} button={tr.signIn} next="/recipes/new" />
+      <SignInPrompt title={tr.signInToAdd} help={tr.signInToAddHelp} button={tr.signIn} next="/recipes/new"
+        legal={{ before: tr.signInLegalBefore, terms: tr.signInLegalTerms, and: tr.signInLegalAnd, privacy: tr.signInLegalPrivacy }}
+      />
     );
   }
   const { data } = await supabase.from("ingredients").select("*").order("name");

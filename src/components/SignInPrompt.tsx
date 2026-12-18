@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Icon from "./Icon";
 
 // Shown in place of a form when the visitor has to sign in first.
@@ -6,11 +7,14 @@ export default function SignInPrompt({
   help,
   button,
   next,
+  legal,
 }: {
   title: string;
   help: string;
   button: string;
   next: string;
+  // Short note with links to the terms and privacy policy, shown under the button.
+  legal?: { before: string; terms: string; and: string; privacy: string };
 }) {
   return (
     <div className="card mx-auto max-w-md p-6 text-center">
@@ -22,6 +26,19 @@ export default function SignInPrompt({
       <a href={`/auth/login?next=${encodeURIComponent(next)}`} className="btn-primary mt-5">
         {button}
       </a>
+      {legal && (
+        <p className="mt-4 text-xs text-stone-500">
+          {legal.before}
+          <Link href="/terms" className="underline">
+            {legal.terms}
+          </Link>
+          {legal.and}
+          <Link href="/privacy" className="underline">
+            {legal.privacy}
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }
