@@ -182,6 +182,31 @@ const en = {
     if (h === 0) return `${m} min`;
     return m === 0 ? `${h} h` : `${h} h ${m} min`;
   },
+
+  autoPricesTitle: "Automatic price updates (Shufersal, every Sunday)",
+  autoPricesNever: "No update has run yet.",
+  autoPricesRunning: "An update is running now.",
+  autoPricesLastRun: (when: string, updated: number, same: number) =>
+    `Last update ${when}: ${updated} prices changed, ${same} stayed the same.`,
+  autoPricesFailed: (when: string, err: string) => `The update on ${when} failed: ${err}`,
+  autoPricesSkipped: (n: number) => `${n} left as they were`,
+  skipReason: (r: string) =>
+    r === "big_change" ? "the price moved too much, so it waits for you"
+    : r === "not_in_file" ? "the store didn't list this product"
+    : r === "bad_price" ? "the store's price looked wrong"
+    : r,
+  applyBigChanges: "Also apply big changes",
+  refreshPricesNow: "Update prices now",
+  reviewFollowedProducts: "Choose which store product each ingredient follows",
+  followedProductsTitle: "Store products for price updates",
+  followedProductsHelp:
+    "Each ingredient can follow one Shufersal product. Units per product is how many of the ingredient's units one product holds, for example 0.5 for a 500 g pack of an ingredient priced per kg. Leave the code empty to keep the price you set by hand.",
+  storeProduct: "Store product",
+  productCode: "Product code",
+  unitsPerProduct: "Units per product",
+  followOn: "Update",
+  noProductYet: "Not linked, price stays as set",
+  save: "Save",
 };
 
 export type Dict = typeof en;
@@ -355,6 +380,31 @@ const he: Dict = {
     if (h === 0) return m === 1 ? "דקה" : `${m} דקות`;
     return m === 0 ? hs : `${hs} ו-${m} דקות`;
   },
+
+  autoPricesTitle: "עדכון מחירים אוטומטי (שופרסל, כל יום ראשון)",
+  autoPricesNever: "עוד לא רץ עדכון.",
+  autoPricesRunning: "עדכון רץ עכשיו.",
+  autoPricesLastRun: (when: string, updated: number, same: number) =>
+    `עדכון אחרון ${when}: ${updated} מחירים השתנו, ${same} נשארו כמו שהיו.`,
+  autoPricesFailed: (when: string, err: string) => `העדכון ב־${when} נכשל: ${err}`,
+  autoPricesSkipped: (n: number) => `${n} נשארו בלי שינוי`,
+  skipReason: (r: string) =>
+    r === "big_change" ? "המחיר זז יותר מדי, אז הוא מחכה לך"
+    : r === "not_in_file" ? "המוצר לא הופיע ברשימת החנות"
+    : r === "bad_price" ? "המחיר של החנות נראה שגוי"
+    : r,
+  applyBigChanges: "לעדכן גם שינויים גדולים",
+  refreshPricesNow: "לעדכן מחירים עכשיו",
+  reviewFollowedProducts: "לבחור לאיזה מוצר בחנות כל מצרך צמוד",
+  followedProductsTitle: "מוצרי חנות לעדכון מחירים",
+  followedProductsHelp:
+    "כל מצרך יכול להיות צמוד למוצר אחד בשופרסל. יחידות למוצר הוא כמה מיחידות המצרך יש במוצר אחד, למשל 0.5 לאריזה של 500 גרם של מצרך שמתומחר לקילו. אפשר להשאיר את הקוד ריק כדי לשמור על המחיר שקבעת ידנית.",
+  storeProduct: "מוצר בחנות",
+  productCode: "קוד מוצר",
+  unitsPerProduct: "יחידות למוצר",
+  followOn: "לעדכן",
+  noProductYet: "לא מקושר, המחיר נשאר כמו שקבעת",
+  save: "שמירה",
 };
 
 const DICTS: Record<Lang, Dict> = { en, he };
