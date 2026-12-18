@@ -81,9 +81,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-6 md:pb-12 md:pt-8">
+        <main className="mx-auto max-w-6xl px-4 pb-8 pt-5 md:px-6 md:pb-10 md:pt-8">
           {children}
         </main>
+        <footer className="border-t border-stone-200/70">
+          <nav
+            aria-label={tr.legalNavLabel}
+            className="mx-auto max-w-6xl px-4 pb-28 pt-5 text-sm text-stone-500 md:px-6 md:pb-8"
+          >
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              <li>
+                <Link href="/privacy" className="hover:text-stone-800 hover:underline">
+                  {tr.legalPrivacy}
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-stone-800 hover:underline">
+                  {tr.legalTerms}
+                </Link>
+              </li>
+              <li>
+                <Link href="/accessibility" className="hover:text-stone-800 hover:underline">
+                  {tr.legalAccessibility}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </footer>
         <Suspense fallback={null}>
           <BottomNav labels={labels} />
         </Suspense>
