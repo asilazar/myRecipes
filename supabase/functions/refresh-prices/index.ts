@@ -3,7 +3,8 @@
 // in public.ingredient_price_sources.
 //
 // Who can run it:
-// - the weekly database job, with the x-cron-secret header (CRON_SECRET secret)
+// - the weekly database job, with the x-cron-secret header (checked against the
+//   Vault secret refresh_prices_cron_secret, so no function secret is needed)
 // - the site's owner, from the button on the ingredients page (their sign-in token)
 //
 // Prices it won't change on its own: ingredients with no linked product, products
@@ -19,20 +20,12 @@ const COOLDOWN_MS = 5 * 60 * 1000;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CRON_SECRET = Deno.env.get("CRON_SECRET") ?? "";
 
 type FileItem = { name: string; price: number };
 type Skipped = { ingredient: string; reason: "not_in_file" | "big_change" | "bad_price"; old_cents?: number; new_cents?: number };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-
-function sameSecret(a: string, b: string) {
-  if (!a || !b || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 const tag = (block: string, name: string) => {
   const m = block.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i"));
@@ -64,8 +57,13 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
 
   // Who is asking
+  const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
   let trigger: "weekly" | "button";
-  if (sameSecret(req.headers.get("x-cron-secret") ?? "", CRON_SECRET)) {
+  const cronHeader = req.headers.get("x-cron-secret") ?? "";
+  const { data: cronOk } = cronHeader
+    ? await db.rpc("check_refresh_prices_cron_secret", { p_secret: cronHeader })
+    : { data: false };
+  if (cronOk === true) {
     trigger = "weekly";
   } else {
     const auth = req.headers.get("Authorization");
@@ -76,8 +74,6 @@ Deno.serve(async (req) => {
     trigger = "button";
   }
   const applyBigChanges = trigger === "button" && body?.apply_big_changes === true;
-
-  const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
   const { data: recent } = await db
     .from("price_refresh_runs")
