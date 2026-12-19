@@ -19,6 +19,8 @@ export type LegalSection = {
 
 export type LegalDoc = {
   title: string;
+  // Last update of this page, when it differs from the shared date above.
+  updated?: string;
   intro: string[];
   sections: LegalSection[];
 };

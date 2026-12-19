@@ -384,7 +384,7 @@ export default function CookMode({
               onClick={() => toggleChecked(n)}
               aria-pressed={on}
               className={`flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-start text-[17px] leading-snug ring-1 transition-colors ${
-                on ? "bg-brand-50 text-stone-500 ring-brand-100" : "bg-white ring-stone-200 hover:bg-stone-50"
+                on ? "bg-brand-50 text-stone-600 ring-brand-100" : "bg-white ring-stone-200 hover:bg-stone-50"
               }`}
             >
               <span
@@ -432,12 +432,12 @@ export default function CookMode({
       >
         <Icon name="timer" className={`h-5 w-5 shrink-0 ${ring ? "text-red-600" : "text-brand-600"}`} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xs text-stone-500" dir="auto">
+          <div className="truncate text-xs text-stone-600" dir="auto">
             {tm.label}
           </div>
           <div
             className={`font-semibold tabular-nums ${big ? "text-2xl" : "text-lg"} ${
-              ring ? "text-red-700" : tm.state === "paused" ? "text-stone-400" : ""
+              ring ? "text-red-700" : tm.state === "paused" ? "text-stone-600" : ""
             }`}
             dir="ltr"
           >
@@ -598,7 +598,7 @@ export default function CookMode({
               </button>
             ))}
           </div>
-          {amount !== base && <p className="text-xs text-stone-500">{tr.stepsNotScaled}</p>}
+          {amount !== base && <p className="text-xs text-stone-600">{tr.stepsNotScaled}</p>}
         </div>
 
         {scaled.length > 0 && checklist}
@@ -630,7 +630,7 @@ export default function CookMode({
         <div className="text-sm font-medium text-brand-700">
           {tr.cookStepOf(index + 1, steps.length)}
           {sections?.[index] && (
-            <span className="text-stone-500" dir="auto">
+            <span className="text-stone-600" dir="auto">
               {" · "}
               {sections[index]}
             </span>
@@ -660,7 +660,7 @@ export default function CookMode({
                     {tr.cookStartTimer(len)}
                   </button>
                   {tm.maxSeconds && (
-                    <p className="mt-1.5 text-center text-xs text-stone-500">
+                    <p className="mt-1.5 text-center text-xs text-stone-600">
                       {tr.cookRangeHint(tr.cookLen(tm.maxSeconds))}
                     </p>
                   )}
@@ -701,7 +701,7 @@ export default function CookMode({
             <div className="truncate font-semibold" dir="auto">
               {title}
             </div>
-            <div className="text-xs text-stone-500">
+            <div className="text-xs text-stone-600">
               {index < 0 ? tr.cookGetReady : atEnd ? tr.cookFinish : tr.cookStepOf(index + 1, steps.length)}
             </div>
           </div>
@@ -797,7 +797,7 @@ export default function CookMode({
               </Link>
             )}
           </div>
-          <p className="pb-2 text-center text-[11px] text-stone-500">
+          <p className="pb-2 text-center text-[11px] text-stone-600">
             {screenOn ? `${tr.cookScreenOn} ` : ""}
             {timers.length > 0 ? tr.cookKeepOpen : ""}
           </p>

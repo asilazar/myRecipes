@@ -60,7 +60,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
   return (
     <div className="space-y-3">
       {rows.length === 0 && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-stone-600">
           {tr.noCostedRows}
         </p>
       )}
@@ -69,8 +69,9 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
         return (
           <div key={row.key} className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[180px]">
-              <label className="block text-xs text-stone-500 mb-0.5">{tr.ingredient}</label>
+              <label htmlFor={`${row.key}-ing`} className="block text-xs text-stone-600 mb-0.5">{tr.ingredient}</label>
               <select
+                id={`${row.key}-ing`}
                 name="ri_ingredient_id"
                 value={row.ingredient_id}
                 onChange={(e) => update(row.key, { ingredient_id: e.target.value })}
@@ -84,10 +85,11 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
               </select>
             </div>
             <div className="w-28">
-              <label className="block text-xs text-stone-500 mb-0.5">
+              <label htmlFor={`${row.key}-qty`} className="block text-xs text-stone-600 mb-0.5">
                 {tr.qty} {ing ? `(${unitLabel(ing.unit, lang)})` : ""}
               </label>
               <input
+                id={`${row.key}-qty`}
                 name="ri_quantity"
                 type="number"
                 step="0.001"
@@ -98,7 +100,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
               />
             </div>
             <div className="flex-1 min-w-[140px]">
-              <label className="block text-xs text-stone-500 mb-0.5">{tr.notes}</label>
+              <label htmlFor={`${row.key}-notes`} className="block text-xs text-stone-600 mb-0.5">{tr.notes}</label>
               {/* Notes in the site's language are editable; the other language is kept as is. */}
               <input
                 type="hidden"
@@ -106,6 +108,7 @@ export default function CostedItemsEditor({ ingredients, initial, lang }: Props)
                 value={lang === "he" ? row.notes : row.notes_he}
               />
               <input
+                id={`${row.key}-notes`}
                 name={lang === "he" ? "ri_notes_he" : "ri_notes"}
                 type="text"
                 value={lang === "he" ? row.notes_he : row.notes}

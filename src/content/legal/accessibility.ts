@@ -12,6 +12,7 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
   if (lang === "he") {
     return {
       title: "הצהרת נגישות",
+      updated: "19 בדצמבר 2026",
       intro: [
         "חשוב שכל אחד יוכל להשתמש באתר, כולל אנשים עם מוגבלות. האתר נבנה מתוך כוונה לעמוד בתקן הישראלי 5568, שמבוסס על הנחיות WCAG 2.0 ברמה AA.",
       ],
@@ -22,7 +23,9 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
             "השפה והכיוון של כל דף מוגדרים: עברית מימין לשמאל ואנגלית משמאל לימין, כך שקוראי מסך מקריאים נכון.",
             "האתר מתאים את עצמו לכל גודל מסך, ואפשר להגדיל בו את הטקסט עם כלי ההגדלה של הדפדפן או של הטלפון.",
             "לתמונות המתכונים יש טקסט חלופי עם שם המתכון.",
-            "לרוב הכפתורים שיש בהם רק סמל יש תווית לקוראי מסך.",
+            "לכפתורים שיש בהם רק סמל, ולשדות בטפסים, יש תווית לקוראי מסך.",
+            "צבעי הטקסט עומדים ביחס הניגודיות שהתקן דורש מול הרקע.",
+            "אפשר לנווט באתר במקלדת: יש קישור לדילוג לתוכן הראשי, ומסגרת בולטת מסמנת את הרכיב שנבחר.",
             "מבנה הדפים בנוי מכותרות, רשימות וקישורים רגילים, כדי שיהיה קל לנווט בהם.",
             "אפשר לעבור לשפה אחרת וליחידות מידה אחרות בדף ההגדרות.",
           ],
@@ -30,7 +33,7 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
         {
           heading: "רמת הנגישות ומגבלות ידועות",
           paragraphs: [
-            "עדיין לא נעשתה באתר בדיקה מלאה לפי התקן. ייתכן שחלקים מסוימים, כמו טפסי הוספת מתכון ומצב בישול, עדיין לא נגישים במלואם. אם נתקלתם בבעיה, נשמח לדעת ולתקן.",
+            "בדצמבר 2026 נבדק קוד האתר מול התקן, ומה שנמצא תוקן. האתר עדיין לא נבדק על ידי מורשה נגישות או עם כל קוראי המסך, ולכן ייתכן שנשארו בעיות. אם נתקלתם בבעיה, נשמח לדעת ולתקן.",
           ],
         },
         {
@@ -46,6 +49,7 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
 
   return {
     title: "Accessibility statement",
+    updated: "December 19, 2026",
     intro: [
       "It matters that everyone can use this site, including people with disabilities. The site is built with the aim of meeting Israeli Standard 5568, which is based on the WCAG 2.0 guidelines at level AA.",
     ],
@@ -56,7 +60,9 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
           "Every page sets its language and direction: Hebrew right to left and English left to right, so screen readers read it correctly.",
           "The site adapts to any screen size, and you can enlarge the text with your browser's or phone's zoom.",
           "Recipe photos have alternative text with the recipe's name.",
-          "Most buttons that only show an icon have a label for screen readers.",
+          "Buttons that only show an icon, and form fields, have a label for screen readers.",
+          "Text colors meet the contrast ratio the standard requires against their background.",
+          "You can use the site with a keyboard: there's a link to skip to the main content, and a clear outline marks whatever you've selected.",
           "Pages are built from headings, lists and ordinary links, so they're easy to navigate.",
           "You can switch language and units on the settings page.",
         ],
@@ -64,7 +70,7 @@ export function accessibilityStatement(lang: Lang): LegalDoc {
       {
         heading: "Accessibility level and known limits",
         paragraphs: [
-          "The site hasn't had a full check against the standard yet. Some parts, such as the add-recipe form and cooking mode, may not be fully accessible yet. If you run into a problem, please say so and it will be fixed.",
+          "In December 2026 the site's code was checked against the standard, and what was found was fixed. The site hasn't yet been checked by a certified accessibility expert or with every screen reader, so some problems may remain. If you run into a problem, please say so and it will be fixed.",
         ],
       },
       {

@@ -44,7 +44,7 @@ export default async function SettingsPage() {
             </form>
           ))}
         </div>
-        <p className="text-xs text-stone-500 mt-1">{tr.languageHelp}</p>
+        <p className="text-xs text-stone-600 mt-1">{tr.languageHelp}</p>
       </section>
 
       <section className="mb-8 max-w-lg">
@@ -67,7 +67,7 @@ export default async function SettingsPage() {
             </form>
           ))}
         </div>
-        <p className="text-xs text-stone-500 mt-1">{tr.unitsHelp}</p>
+        <p className="text-xs text-stone-600 mt-1">{tr.unitsHelp}</p>
       </section>
       {!canEdit ? (
         <section className="max-w-lg space-y-2 text-sm">
@@ -78,7 +78,7 @@ export default async function SettingsPage() {
             <span className="font-medium">{tr.hourlyRate(currencySymbol(settings.currency))}:</span>{" "}
             {formatMoney(settings.hourly_rate_cents, settings.currency)}
           </p>
-          <p className="text-xs text-stone-500">{tr.onlyAdminCanEditPrices}</p>
+          <p className="text-xs text-stone-600">{tr.onlyAdminCanEditPrices}</p>
         </section>
       ) : (
       <form action={updateSettings} className="space-y-5 max-w-lg">
@@ -109,7 +109,7 @@ export default async function SettingsPage() {
             defaultValue={(settings.hourly_rate_cents / 100).toFixed(2)}
             className="input"
           />
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-stone-600 mt-1">
             {tr.hourlyRateHelp}
           </p>
         </label>

@@ -88,7 +88,7 @@ export function BottomNav({ labels }: { labels: NavLabels }) {
                 href={i.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${
-                  on ? "text-brand-700 font-medium" : "text-stone-500"
+                  on ? "text-brand-700 font-medium" : "text-stone-600"
                 }`}
               >
                 <Icon name={i.icon} className="h-6 w-6" filled={on && i.key === "favorites"} />
