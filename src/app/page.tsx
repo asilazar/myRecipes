@@ -95,14 +95,14 @@ export default async function HomePage({
             {favOnly ? tr.navFavorites : tr.navRecipes}
           </h1>
           {!error && (
-            <p className="mt-0.5 text-sm text-stone-500">{tr.recipeCount(recipes.length)}</p>
+            <p className="mt-0.5 text-sm text-stone-600">{tr.recipeCount(recipes.length)}</p>
           )}
         </div>
       </div>
 
       <form className="mb-3" action="/" method="get" role="search">
         <label className="relative block">
-          <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-4 text-stone-400">
+          <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-4 text-stone-500">
             <Icon name="search" className="h-5 w-5" />
           </span>
           <input
@@ -193,13 +193,13 @@ export default async function HomePage({
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-50 text-brand-600/60">
                         <Icon name="chef" className="h-9 w-9" />
-                        <span className="text-xs">{tr.noPhoto}</span>
+                        <span className="text-xs text-brand-700">{tr.noPhoto}</span>
                       </div>
                     )}
                     {madeDates.has(r.id) && (
                       <span
                         title={tr.madeIt}
-                        className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-1 text-xs font-medium text-white shadow-sm"
+                        className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-1 text-xs font-medium text-white shadow-sm"
                       >
                         <Icon name="check" className="h-3.5 w-3.5" />
                         {tr.madeItShort}
@@ -208,9 +208,10 @@ export default async function HomePage({
                     {r.is_favorite && (
                       <span
                         title={tr.favorite}
-                        className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-amber-500 shadow-sm"
+                        className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-amber-600 shadow-sm"
                       >
                         <Icon name="star" className="h-4 w-4" filled />
+                        <span className="sr-only">{tr.favorite}</span>
                       </span>
                     )}
                   </div>
@@ -219,7 +220,7 @@ export default async function HomePage({
                       {loc.title}
                     </h2>
                     {(time || r.servings) && (
-                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500">
+                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-600">
                         {time && (
                           <span className="inline-flex items-center gap-1">
                             <Icon name="clock" className="h-3.5 w-3.5" />
@@ -241,14 +242,14 @@ export default async function HomePage({
                           {tr.priceTotal} {formatMoney(cost.totalCents, settings.currency)}
                         </span>
                         {cost.ingredientsCents > 0 && cost.laborCents > 0 && (
-                          <span className="text-stone-500">
+                          <span className="text-stone-600">
                             {tr.priceIngredients} {formatMoney(cost.ingredientsCents, settings.currency)}
                           </span>
                         )}
                       </div>
                     )}
                     {r.owner?.display_name && (
-                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-500">
+                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-600">
                         <Avatar
                           name={r.owner.display_name}
                           url={r.owner.avatar_url}

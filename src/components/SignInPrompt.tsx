@@ -27,7 +27,7 @@ export default function SignInPrompt({
         {button}
       </a>
       {legal && (
-        <p className="mt-4 text-xs text-stone-500">
+        <p className="mt-4 text-xs text-stone-600">
           {legal.before}
           <Link href="/terms" className="underline">
             {legal.terms}

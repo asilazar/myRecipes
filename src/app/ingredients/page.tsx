@@ -78,12 +78,12 @@ export default async function IngredientsPage() {
                         <span className="font-medium">{ingredientName(i, lang)}</span>
                       )}
                       {lang === "he" && i.name_he && (
-                        <span className="text-xs text-stone-400 ms-2" dir="ltr">
+                        <span className="text-xs text-stone-600 ms-2" dir="ltr">
                           {i.name}
                         </span>
                       )}
                       {i.notes && (
-                        <div className="text-xs text-stone-500" dir="auto">{i.notes}</div>
+                        <div className="text-xs text-stone-600" dir="auto">{i.notes}</div>
                       )}
                     </td>
                     <td className="px-4 py-2 text-stone-600">{unitLabel(i.unit, lang)}</td>

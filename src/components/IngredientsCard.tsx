@@ -147,11 +147,11 @@ export default function IngredientsCard({
           })}
         </ul>
       ) : (
-        <p className="text-sm text-stone-500">—</p>
+        <p className="text-sm text-stone-600">—</p>
       )}
 
       {lines.length > 0 && (units === "us" || changed) && (
-        <div className="mt-4 space-y-1 text-xs text-stone-500">
+        <div className="mt-4 space-y-1 text-xs text-stone-600">
           {units === "us" && <p>{labels.cupsApprox}</p>}
           {changed && <p>{labels.stepsNotScaled}</p>}
         </div>

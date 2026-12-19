@@ -30,6 +30,23 @@ html, body {
   }
 }
 
+/* A clear ring around whatever has keyboard focus. */
+:focus-visible {
+  outline: 2px solid #1d5c39;
+  outline-offset: 2px;
+}
+
+/* Hint text in empty fields, dark enough to read. */
+::placeholder {
+  color: #78716c;
+  opacity: 1;
+}
+
+/* The skip link moves focus to the main area; it needs no ring of its own. */
+#main:focus {
+  outline: none;
+}
+
 /* Room for the phone tab bar and the iPhone home indicator. */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);

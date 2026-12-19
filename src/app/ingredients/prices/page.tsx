@@ -58,7 +58,7 @@ export default async function FollowedProductsPage() {
                 <tr key={i.id} className="border-t border-stone-100 align-top">
                   <td className="px-4 py-2">
                     <div className="font-medium">{ingredientName(i, lang)}</div>
-                    <div className="text-xs text-stone-500">
+                    <div className="text-xs text-stone-600">
                       {formatMoney(i.unit_price_cents, settings.currency)} / {unitLabel(i.unit, lang)}
                     </div>
                   </td>
@@ -69,13 +69,13 @@ export default async function FollowedProductsPage() {
                     )}
                   </td>
                   <td className="px-4 py-2">
-                    <input form={formId} name="item_code" defaultValue={s?.item_code ?? ""} className="input w-40" dir="ltr" />
+                    <input form={formId} name="item_code" aria-label={`${tr.productCode}: ${ingredientName(i, lang)}`} defaultValue={s?.item_code ?? ""} className="input w-40" dir="ltr" />
                   </td>
                   <td className="px-4 py-2">
-                    <input form={formId} name="units_per_item" defaultValue={s?.units_per_item ?? ""} className="input w-24" dir="ltr" inputMode="decimal" />
+                    <input form={formId} name="units_per_item" aria-label={`${tr.unitsPerProduct}: ${ingredientName(i, lang)}`} defaultValue={s?.units_per_item ?? ""} className="input w-24" dir="ltr" inputMode="decimal" />
                   </td>
                   <td className="px-4 py-2">
-                    <input form={formId} type="checkbox" name="enabled" defaultChecked={s?.enabled ?? true} />
+                    <input form={formId} type="checkbox" name="enabled" aria-label={`${tr.followOn}: ${ingredientName(i, lang)}`} defaultChecked={s?.enabled ?? true} />
                   </td>
                   <td className="px-4 py-2 text-end">
                     <form id={formId} action={save}>

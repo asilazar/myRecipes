@@ -40,8 +40,8 @@ export default function LegalPage({
   return (
     <article className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-semibold">{doc.title}</h1>
-      <p className="mt-1 text-sm text-stone-500">
-        {tr.legalUpdated} {LEGAL.updated[lang]}
+      <p className="mt-1 text-sm text-stone-600">
+        {tr.legalUpdated} {doc.updated ?? LEGAL.updated[lang]}
       </p>
       <div className="mt-5 space-y-3 leading-relaxed text-stone-800">
         {doc.intro.map((p, i) => (

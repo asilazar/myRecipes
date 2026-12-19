@@ -132,8 +132,8 @@ export default async function RecipeDetailPage({
                 aria-label={recipe.is_favorite ? tr.removeFromFavorites : tr.addToFavorites}
                 className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-colors ${
                   recipe.is_favorite
-                    ? "bg-amber-50 text-amber-500 ring-amber-200"
-                    : "bg-white text-stone-500 ring-stone-200 hover:bg-stone-50"
+                    ? "bg-amber-50 text-amber-600 ring-amber-300"
+                    : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"
                 }`}
               >
                 <Icon name="star" className="h-5 w-5" filled={recipe.is_favorite} />
@@ -181,7 +181,7 @@ export default async function RecipeDetailPage({
                 aria-pressed={!!madeAt}
                 className={`chip gap-1.5 transition-colors ${
                   madeAt
-                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                    ? "bg-emerald-700 text-white hover:bg-emerald-800"
                     : "bg-white text-stone-700 ring-1 ring-stone-300 hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-300"
                 }`}
               >
@@ -274,7 +274,7 @@ export default async function RecipeDetailPage({
                 ))}
               </ol>
             ) : (
-              <p className="text-sm text-stone-500">—</p>
+              <p className="text-sm text-stone-600">—</p>
             )}
           </section>
         </div>
@@ -294,7 +294,7 @@ export default async function RecipeDetailPage({
               {items.length > 0 && (
                 <div className="-mx-5 mb-3 overflow-x-auto px-5">
                   <table className="w-full min-w-[28rem] text-sm">
-                    <thead className="text-stone-500">
+                    <thead className="text-stone-600">
                       <tr>
                         <th className="pb-2 text-start font-medium">{tr.ingredient}</th>
                         <th className="pb-2 text-end font-medium">{tr.qty}</th>
@@ -311,7 +311,7 @@ export default async function RecipeDetailPage({
                             <td className="py-1.5">
                               {it.ingredient ? ingredientName(it.ingredient, lang) : tr.deleted}
                               {(lang === "he" ? it.notes_he || it.notes : it.notes || it.notes_he) && (
-                                <span className="ms-2 text-xs text-stone-500" dir="auto">
+                                <span className="ms-2 text-xs text-stone-600" dir="auto">
                                   {lang === "he" ? it.notes_he || it.notes : it.notes || it.notes_he}
                                 </span>
                               )}

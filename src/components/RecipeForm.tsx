@@ -120,7 +120,7 @@ export default function RecipeForm({
           dir="auto"
           placeholder={tr.instructionsPlaceholder}
         />
-        <p className="mt-1 text-xs text-stone-500">{tr.sectionsHint}</p>
+        <p className="mt-1 text-xs text-stone-600">{tr.sectionsHint}</p>
       </Field>
 
       <Field label={tr.notesLabel}>
@@ -142,7 +142,7 @@ export default function RecipeForm({
           className="block text-sm"
         />
         {initial?.photo_path && (
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-stone-600 mt-1">
             {tr.photoReplaceNote}
           </p>
         )}
