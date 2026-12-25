@@ -26,6 +26,7 @@ import { getLang } from "@/lib/lang";
 import { ingredientName, t, unitLabel } from "@/lib/i18n";
 import Icon from "@/components/Icon";
 import IngredientsCard from "@/components/IngredientsCard";
+import PrintButton from "@/components/PrintButton";
 import RecipeNotes from "@/components/RecipeNotes";
 import { getUnits } from "@/lib/units";
 import { recipeCost } from "@/lib/cost";
@@ -220,15 +221,25 @@ export default async function RecipeDetailPage({
           ))}
         </div>
 
-        {steps.length > 0 && (
-          <Link
-            href={`/recipes/${recipe.id}/cook`}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 text-base font-medium text-white shadow-sm hover:bg-brand-700 md:inline-flex md:w-auto md:rounded-full md:py-3"
-          >
-            <Icon name="play" className="h-4 w-4" filled />
-            {tr.startCooking}
-          </Link>
-        )}
+        <div className="mt-5 flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
+          {steps.length > 0 && (
+            <Link
+              href={`/recipes/${recipe.id}/cook`}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 text-base font-medium text-white shadow-sm hover:bg-brand-700 md:inline-flex md:w-auto md:rounded-full md:py-3"
+            >
+              <Icon name="play" className="h-4 w-4" filled />
+              {tr.startCooking}
+            </Link>
+          )}
+          <PrintButton
+            recipeId={recipe.id}
+            baseAmount={recipe.servings && recipe.servings > 0 ? recipe.servings : 1}
+            initialUnits={units}
+            label={tr.print}
+            title={tr.printRecipe}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white px-5 py-3 text-base font-medium text-stone-800 hover:bg-stone-50 md:inline-flex md:w-auto md:rounded-full md:py-2.5 md:text-sm"
+          />
+        </div>
 
         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8">
           <IngredientsCard

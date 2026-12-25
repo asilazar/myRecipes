@@ -51,3 +51,203 @@ html, body {
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* ---------- Printable recipe: one A4 page with a shopping list ---------- */
+
+.print-frame {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.print-sheet {
+  flex: none;
+  box-sizing: border-box;
+  width: 210mm;
+  /* A hair under A4, so rounding never spills onto a second page. */
+  height: 296mm;
+  padding: 10mm 11mm;
+  overflow: hidden;
+  background: #fff;
+  color: #1c1917;
+  font-size: 12px;
+  line-height: 1.38;
+  transform-origin: top center;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+.print-sheet ul,
+.print-sheet ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ps-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2em 1em;
+  border-bottom: 2px solid #1d5c39;
+  padding-bottom: 0.45em;
+  margin-bottom: 0.9em;
+}
+.ps-title {
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ps-meta {
+  font-size: 1em;
+  color: #57534e;
+}
+
+.ps-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 1.6em;
+}
+
+.ps-h {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #1d5c39;
+  margin-bottom: 0.45em;
+}
+.ps-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+.ps-sub {
+  display: block;
+  font-weight: 600;
+  color: #1d5c39;
+  margin-top: 0.55em;
+  margin-bottom: 0.15em;
+}
+
+.ps-ing {
+  position: relative;
+  padding-inline-start: 0.9em;
+  margin-bottom: 0.22em;
+}
+.ps-ing::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.58em;
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 9999px;
+  background: #2f8a57;
+}
+
+.ps-steps ol > li {
+  margin-bottom: 0.45em;
+}
+.ps-step {
+  display: flex;
+  gap: 0.55em;
+}
+.ps-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 9999px;
+  border: 1.5px solid #1d5c39;
+  color: #1d5c39;
+  font-size: 0.85em;
+  font-weight: 700;
+  margin-top: 0.05em;
+}
+
+.ps-notes {
+  margin-top: 0.8em;
+  font-size: 0.92em;
+  color: #44403c;
+}
+.ps-notes p {
+  margin-bottom: 0.25em;
+}
+
+.ps-shop {
+  margin-top: 1.1em;
+  padding-top: 0.8em;
+  border-top: 1.5px dashed #a8a29e;
+}
+.ps-shop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2em 1em;
+}
+.ps-cut {
+  font-size: 0.85em;
+  color: #78716c;
+}
+.ps-shop-cols {
+  column-gap: 1.6em;
+}
+.ps-cols-2 {
+  column-count: 2;
+}
+.ps-cols-3 {
+  column-count: 3;
+}
+.ps-group {
+  break-inside: avoid;
+  margin-bottom: 0.6em;
+}
+.ps-group h4 {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #57534e;
+  margin-bottom: 0.25em;
+}
+.ps-group li {
+  display: flex;
+  gap: 0.5em;
+  margin-bottom: 0.25em;
+}
+.ps-box {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-top: 0.2em;
+  border: 1.3px solid #57534e;
+  border-radius: 2px;
+}
+.ps-optional {
+  color: #78716c;
+}
+
+.ps-foot {
+  margin-top: 0.6em;
+  text-align: end;
+  font-size: 0.75em;
+  color: #a8a29e;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .print-frame {
+    display: block;
+    height: auto !important;
+    overflow: visible;
+  }
+  .print-sheet {
+    transform: none !important;
+    box-shadow: none;
+  }
+}

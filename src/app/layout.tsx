@@ -51,14 +51,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   return (
     <html lang={lang} dir={dirOf(lang)} className={rubik.variable}>
-      <body className="min-h-screen bg-cream font-sans text-stone-900 antialiased">
+      <body className="min-h-screen bg-cream font-sans text-stone-900 antialiased print:min-h-0 print:bg-white">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+          className="sr-only print:hidden focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
         >
           {tr.skipToContent}
         </a>
-        <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-cream/90 backdrop-blur">
+        <header className="sticky top-0 z-30 print:hidden border-b border-stone-200/70 bg-cream/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-6">
             <Link
               href="/"
@@ -87,10 +87,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 md:px-6 md:pb-10 md:pt-8">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 md:px-6 md:pb-10 md:pt-8 print:m-0 print:max-w-none print:p-0">
           {children}
         </main>
-        <footer className="border-t border-stone-200/70">
+        <footer className="border-t border-stone-200/70 print:hidden">
           <nav
             aria-label={tr.legalNavLabel}
             className="mx-auto max-w-6xl px-4 pb-28 pt-5 text-sm text-stone-600 md:px-6 md:pb-8"

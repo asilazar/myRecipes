@@ -154,6 +154,20 @@ const en = {
   priceTotal: "Total",
   priceIngredients: "Ingredients",
 
+  print: "Print",
+  printRecipe: "Print the recipe on one page, with a shopping list",
+  printPreview: "Print preview",
+  printNow: "Print",
+  printBack: "Back to the recipe",
+  printFitsHint: "The recipe and the shopping list fit on one A4 page.",
+  shoppingList: "Shopping list",
+  shoppingCut: "Cut along the line and take it to the store",
+  shopSection: (s: string): string =>
+    s === "produce" ? "Fruit & vegetables"
+    : s === "meat" ? "Meat, chicken & fish"
+    : s === "dairy" ? "Dairy & eggs"
+    : s === "pantry" ? "Pantry & spices"
+    : "Other",
   startCooking: "Start cooking",
   cookClose: "Close cooking mode",
   cookStepOf: (n: number, total: number) => `Step ${n} of ${total}`,
@@ -361,6 +375,20 @@ const he: Dict = {
   priceTotal: "סה״כ",
   priceIngredients: "מצרכים",
 
+  print: "הדפסה",
+  printRecipe: "הדפסת המתכון בעמוד אחד, עם רשימת קניות",
+  printPreview: "תצוגת הדפסה",
+  printNow: "להדפיס",
+  printBack: "חזרה למתכון",
+  printFitsHint: "המתכון ורשימת הקניות נכנסים בעמוד A4 אחד.",
+  shoppingList: "רשימת קניות",
+  shoppingCut: "אפשר לגזור לאורך הקו ולקחת לחנות",
+  shopSection: (s: string): string =>
+    s === "produce" ? "פירות וירקות"
+    : s === "meat" ? "בשר, עוף ודגים"
+    : s === "dairy" ? "מוצרי חלב וביצים"
+    : s === "pantry" ? "מזווה ותבלינים"
+    : "שונות",
   startCooking: "מתחילים לבשל",
   cookClose: "סגירת מצב בישול",
   cookStepOf: (n: number, total: number) => `שלב ${n} מתוך ${total}`,

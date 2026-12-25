@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { scaleLine, UNITS_COOKIE, type UnitSystem } from "@/lib/scale";
 import { headingOf } from "@/lib/recipes";
+import { announceScale } from "@/components/PrintButton";
 
 export type IngredientsCardLabels = {
   ingredients: string;
@@ -41,6 +42,11 @@ export default function IngredientsCard({
   const step = hasServings ? 1 : 0.5;
   const [amount, setAmount] = useState(base);
   const [units, setUnitsState] = useState<UnitSystem>(initialUnits);
+
+  // Let the print button print the same amounts.
+  useEffect(() => {
+    announceScale({ amount, units });
+  }, [amount, units]);
 
   const factor = amount / base;
   const changed = amount !== base;

@@ -64,7 +64,7 @@ export function TopNav({ labels }: { labels: NavLabels }) {
 export function BottomNav({ labels }: { labels: NavLabels }) {
   const active = useActiveKey();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 backdrop-blur pb-safe md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-stone-200 bg-white/95 backdrop-blur pb-safe md:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {items(labels).map((i) => {
           const on = active === i.key;
