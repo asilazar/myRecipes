@@ -1,6 +1,7 @@
 import type { Recipe } from "@/lib/recipes";
 import type { Ingredient, RecipeIngredient } from "@/lib/ingredients";
 import CostedItemsEditor from "./CostedItemsEditor";
+import PhotoInput from "./PhotoInput";
 import { t, type Lang } from "@/lib/i18n";
 
 type Props = {
@@ -135,12 +136,7 @@ export default function RecipeForm({
       </Field>
 
       <Field label={tr.photo}>
-        <input
-          name="photo"
-          type="file"
-          accept="image/*"
-          className="block text-sm"
-        />
+        <PhotoInput name="photo" busyLabel={tr.photoPreparing} />
         {initial?.photo_path && (
           <p className="text-xs text-stone-600 mt-1">
             {tr.photoReplaceNote}

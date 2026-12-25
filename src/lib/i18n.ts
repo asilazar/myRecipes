@@ -100,6 +100,7 @@ const en = {
   sectionsHint: "Start a line with # to make it a heading, like # Sauce.",
   photo: "Photo",
   photoReplaceNote: "Uploading a new photo will replace the existing one.",
+  photoPreparing: "Preparing the photo…",
   markFavorite: "Mark as favorite",
   editingLanguageNote: "You're editing the English text. To edit the Hebrew text, switch the language to Hebrew in Settings.",
 
@@ -321,6 +322,7 @@ const he: Dict = {
   sectionsHint: "שורה שמתחילה ב-# היא כותרת, למשל # רוטב.",
   photo: "תמונה",
   photoReplaceNote: "העלאת תמונה חדשה תחליף את הקיימת.",
+  photoPreparing: "מכין את התמונה…",
   markFavorite: "סימון כמועדף",
   editingLanguageNote: "כאן עורכים את הטקסט בעברית. כדי לערוך את הטקסט באנגלית, מחליפים את השפה לאנגלית בהגדרות.",
 
