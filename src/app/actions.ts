@@ -6,6 +6,7 @@ import { PHOTO_BUCKET } from "@/lib/supabase";
 import { createUserClient, getCurrentUser } from "@/lib/auth";
 import { parseTags, type RecipeInput } from "@/lib/recipes";
 import { parseQuantity } from "@/lib/ingredients";
+import { isCategory } from "@/lib/categories";
 
 function parseIntOrNull(v: FormDataEntryValue | null): number | null {
   if (v == null || v === "") return null;
@@ -60,6 +61,7 @@ function readRecipeForm(formData: FormData): Omit<RecipeInput, "photo_path"> {
     servings: parseIntOrNull(formData.get("servings")),
     cook_time_minutes: parseIntOrNull(formData.get("cook_time_minutes")),
     tags: parseTags(String(formData.get("tags") ?? "")),
+    category: isCategory(formData.get("category")) ? String(formData.get("category")) : null,
     is_favorite: formData.get("is_favorite") === "on",
   };
 }

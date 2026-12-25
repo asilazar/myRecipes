@@ -31,16 +31,21 @@ export type CurrentUser = {
   avatarUrl: string | null;
 };
 
-// The signed-in visitor, or null. Checked with the auth server once per request.
+// The signed-in visitor, or null. Read from the signed sign-in token, whose
+// signature is checked here with the project's public key, so most pages
+// don't have to wait for a call to the auth server. Changes are still checked
+// by the database rules.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createUserClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+  const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const email = str(claims.email);
   return {
-    id: data.user.id,
-    name: str(meta.full_name) ?? str(meta.name) ?? data.user.email?.split("@")[0] ?? "",
+    id: claims.sub,
+    name: str(meta.full_name) ?? str(meta.name) ?? email?.split("@")[0] ?? "",
     avatarUrl: str(meta.avatar_url) ?? str(meta.picture),
   };
 });

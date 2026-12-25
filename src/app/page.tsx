@@ -1,19 +1,53 @@
-import Link from "next/link";
-import Image from "next/image";
 import { supabase, photoUrl } from "@/lib/supabase";
-import type { Recipe } from "@/lib/recipes";
-import { formatCookTime, localizeRecipe, RECIPE_WITH_OWNER } from "@/lib/recipes";
-import Avatar from "@/components/Avatar";
+import { formatCookTime } from "@/lib/recipes";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-import Icon from "@/components/Icon";
 import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/ingredients";
 import { recipeCost } from "@/lib/cost";
 import { getCurrentUser } from "@/lib/auth";
 import { getMadeDates } from "@/lib/made";
+import { isSort } from "@/lib/categories";
+import RecipeBrowser, { type RecipeCard } from "@/components/RecipeBrowser";
 
-type SearchParams = { q?: string; fav?: string; tag?: string; auth_error?: string };
+type SearchParams = {
+  q?: string;
+  fav?: string;
+  tag?: string;
+  cat?: string;
+  f?: string;
+  sort?: string;
+  auth_error?: string;
+};
+
+// Only the columns the cards and the search need.
+const CARD_COLUMNS =
+  "id, title, title_he, ingredients, ingredients_he, instructions, instructions_he, tags, tags_he, category, servings, cook_time_minutes, photo_path, is_favorite, created_at, owner:profiles(display_name, avatar_url)";
+
+type Row = {
+  id: string;
+  title: string;
+  title_he: string | null;
+  ingredients: string | null;
+  ingredients_he: string | null;
+  instructions: string | null;
+  instructions_he: string | null;
+  tags: string[] | null;
+  tags_he: string[] | null;
+  category: string | null;
+  servings: number | null;
+  cook_time_minutes: number | null;
+  photo_path: string | null;
+  is_favorite: boolean;
+  created_at: string;
+  owner: { display_name: string | null; avatar_url: string | null } | null;
+};
+
+type CostRow = {
+  recipe_id: string;
+  quantity: number;
+  ingredient: { unit_price_cents: number } | null;
+};
 
 export default async function HomePage({
   searchParams,
@@ -21,46 +55,21 @@ export default async function HomePage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const lang = await getLang();
+  // Both are quick: the language is a cookie, and the visitor is read from their token.
+  const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
   const tr = t(lang);
-  const q = sp.q?.trim() ?? "";
-  const favOnly = sp.fav === "1";
-  const tag = sp.tag?.trim() ?? "";
 
-  let query = supabase.from("recipes").select(RECIPE_WITH_OWNER).order("created_at", { ascending: false });
-  if (q)
-    query = query.or(
-      ["title", "ingredients", "instructions", "title_he", "ingredients_he", "instructions_he"]
-        .map((col) => `${col}.ilike.%${q}%`)
-        .join(",")
-    );
-  if (favOnly) query = query.eq("is_favorite", true);
-  if (tag) {
-    // A tag can be in either language.
-    const quoted = `"${tag.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-    query = query.or(`tags.cs.{${quoted}},tags_he.cs.{${quoted}}`);
-  }
-
-  const [{ data, error }, tagsRes, itemsRes, settings, user] = await Promise.all([
-    query,
-    supabase.from("recipes").select("tags, tags_he"),
+  // Everything the page needs, asked for at the same time.
+  const [{ data, error }, itemsRes, settings, madeDates] = await Promise.all([
+    supabase.from("recipes").select(CARD_COLUMNS).order("created_at", { ascending: false }),
     supabase
       .from("recipe_ingredients")
       .select("recipe_id, quantity, ingredient:ingredients(unit_price_cents)"),
     getSettings(),
-    getCurrentUser(),
+    getMadeDates(user?.id),
   ]);
-  const recipes: Recipe[] = error ? [] : ((data ?? []) as unknown as Recipe[]);
+  const rows: Row[] = error ? [] : ((data ?? []) as unknown as Row[]);
 
-  // The recipes the signed-in person has marked "I made this".
-  const madeDates = await getMadeDates(user?.id);
-
-  // Costed ingredients of every recipe, for the prices on the cards.
-  type CostRow = {
-    recipe_id: string;
-    quantity: number;
-    ingredient: { unit_price_cents: number } | null;
-  };
   const itemsByRecipe = new Map<string, CostRow[]>();
   for (const row of (itemsRes.data ?? []) as unknown as CostRow[]) {
     const list = itemsByRecipe.get(row.recipe_id) ?? [];
@@ -68,78 +77,67 @@ export default async function HomePage({
     itemsByRecipe.set(row.recipe_id, list);
   }
 
-  // Every tag in use in the site's language, most used first, for the chips under the search box.
-  const tagCounts = new Map<string, number>();
-  for (const row of (tagsRes.data ?? []) as { tags: string[] | null; tags_he: string[] | null }[]) {
-    const tags = lang === "he" && row.tags_he?.length ? row.tags_he : row.tags?.length ? row.tags : row.tags_he ?? [];
-    for (const tg of tags) tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1);
-  }
-  const allTags = [...tagCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang))
-    .map(([tg]) => tg);
+  const he = lang === "he";
+  const pick = (main: string | null | undefined, other: string | null | undefined) =>
+    main?.trim() || other?.trim() || "";
 
-  const hrefFor = (nextTag: string) => {
-    const p = new URLSearchParams();
-    if (q) p.set("q", q);
-    if (favOnly) p.set("fav", "1");
-    if (nextTag) p.set("tag", nextTag);
-    const qs = p.toString();
-    return qs ? `/?${qs}` : "/";
-  };
+  const cards: RecipeCard[] = rows.map((r) => {
+    const cost = recipeCost(itemsByRecipe.get(r.id) ?? [], r.cook_time_minutes, settings.hourly_rate_cents);
+    const hasCost = cost.totalCents > 0;
+    const tagsHe = r.tags_he ?? [];
+    const tagsEn = r.tags ?? [];
+    const tags = he ? (tagsHe.length ? tagsHe : tagsEn) : tagsEn.length ? tagsEn : tagsHe;
+    const allTags = [...new Set([...tagsEn, ...tagsHe].map((x) => x.toLowerCase()))];
+    return {
+      id: r.id,
+      title: he ? pick(r.title_he, r.title) : pick(r.title, r.title_he),
+      photoUrl: photoUrl(r.photo_path),
+      category: r.category,
+      createdAt: r.created_at,
+      cookMinutes: r.cook_time_minutes && r.cook_time_minutes > 0 ? r.cook_time_minutes : null,
+      timeLabel: formatCookTime(r.cook_time_minutes, lang),
+      servings: r.servings,
+      totalCents: cost.totalCents,
+      perServingCents:
+        hasCost && r.servings && r.servings > 0 ? Math.round(cost.totalCents / r.servings) : null,
+      totalLabel: hasCost ? formatMoney(cost.totalCents, settings.currency) : null,
+      ingredientsLabel:
+        hasCost && cost.ingredientsCents > 0 && cost.laborCents > 0
+          ? formatMoney(cost.ingredientsCents, settings.currency)
+          : null,
+      isFavorite: r.is_favorite,
+      made: madeDates.has(r.id),
+      ownerName: r.owner?.display_name?.trim() || null,
+      ownerAvatar: r.owner?.avatar_url ?? null,
+      tags,
+      allTags,
+      search: [
+        r.title,
+        r.title_he,
+        r.ingredients,
+        r.ingredients_he,
+        r.instructions,
+        r.instructions_he,
+        ...allTags,
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .toLowerCase(),
+    };
+  });
+
+  const sort = sp.sort?.trim();
+  const initial = {
+    q: sp.q?.trim() ?? "",
+    cat: sp.cat?.trim() ?? "",
+    quick: sp.f?.trim() ?? "",
+    tag: sp.tag?.trim() ?? "",
+    sort: isSort(sort) ? sort : "newest",
+  } as const;
+  const favOnly = sp.fav === "1";
 
   return (
     <div>
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            {favOnly ? tr.navFavorites : tr.navRecipes}
-          </h1>
-          {!error && (
-            <p className="mt-0.5 text-sm text-stone-600">{tr.recipeCount(recipes.length)}</p>
-          )}
-        </div>
-      </div>
-
-      <form className="mb-3" action="/" method="get" role="search">
-        <label className="relative block">
-          <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-4 text-stone-500">
-            <Icon name="search" className="h-5 w-5" />
-          </span>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={tr.searchPlaceholder}
-            aria-label={tr.search}
-            dir="auto"
-            className="w-full rounded-full border border-stone-200 bg-white py-3 pe-4 ps-11 text-sm shadow-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-        </label>
-        {favOnly && <input type="hidden" name="fav" value="1" />}
-        {tag && <input type="hidden" name="tag" value={tag} />}
-      </form>
-
-      {allTags.length > 0 && (
-        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
-          <Link
-            href={hrefFor("")}
-            className={`chip ${!tag ? "bg-brand-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"}`}
-          >
-            {tr.allTags}
-          </Link>
-          {allTags.map((tg) => (
-            <Link
-              key={tg}
-              href={hrefFor(tg === tag ? "" : tg)}
-              dir="auto"
-              className={`chip ${tg === tag ? "bg-brand-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"}`}
-            >
-              {tg}
-            </Link>
-          ))}
-        </div>
-      )}
-
       {sp.auth_error && (
         <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           {tr.signInError}
@@ -152,134 +150,14 @@ export default async function HomePage({
         </div>
       )}
 
-      {recipes.length === 0 ? (
-        <div className="card flex flex-col items-center p-10 text-center">
-          <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <Icon name="chef" className="h-7 w-7" />
-          </span>
-          <p className="text-stone-600">
-            {q || favOnly || tag ? tr.noRecipesMatch : tr.noRecipesYet}
-          </p>
-          <Link href="/recipes/new" className="btn-primary mt-4">
-            {tr.addFirstRecipe}
-          </Link>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {recipes.map((r) => {
-            const time = formatCookTime(r.cook_time_minutes, lang);
-            const loc = localizeRecipe(r, lang);
-            const cost = recipeCost(
-              itemsByRecipe.get(r.id) ?? [],
-              r.cook_time_minutes,
-              settings.hourly_rate_cents
-            );
-            const hasCost = cost.totalCents > 0;
-            return (
-              <li key={r.id}>
-                <Link
-                  href={`/recipes/${r.id}`}
-                  className="card group block overflow-hidden transition-shadow hover:shadow-lg"
-                >
-                  <div className="relative aspect-square w-full bg-stone-100 sm:aspect-[4/3]">
-                    {r.photo_path ? (
-                      <Image
-                        src={photoUrl(r.photo_path)!}
-                        alt={loc.title}
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-50 text-brand-600/60">
-                        <Icon name="chef" className="h-9 w-9" />
-                        <span className="text-xs text-brand-700">{tr.noPhoto}</span>
-                      </div>
-                    )}
-                    {madeDates.has(r.id) && (
-                      <span
-                        title={tr.madeIt}
-                        className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-1 text-xs font-medium text-white shadow-sm"
-                      >
-                        <Icon name="check" className="h-3.5 w-3.5" />
-                        {tr.madeItShort}
-                      </span>
-                    )}
-                    {r.is_favorite && (
-                      <span
-                        title={tr.favorite}
-                        className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-amber-600 shadow-sm"
-                      >
-                        <Icon name="star" className="h-4 w-4" filled />
-                        <span className="sr-only">{tr.favorite}</span>
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-3 sm:p-4">
-                    <h2 className="line-clamp-2 font-medium leading-snug sm:text-lg" dir="auto">
-                      {loc.title}
-                    </h2>
-                    {(time || r.servings) && (
-                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-600">
-                        {time && (
-                          <span className="inline-flex items-center gap-1">
-                            <Icon name="clock" className="h-3.5 w-3.5" />
-                            {time}
-                          </span>
-                        )}
-                        {r.servings && (
-                          <span className="inline-flex items-center gap-1">
-                            <Icon name="users" className="h-3.5 w-3.5" />
-                            {tr.serves(r.servings)}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {hasCost && (
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className="inline-flex items-center gap-1 font-medium text-stone-700">
-                          <Icon name="coin" className="h-3.5 w-3.5 text-brand-600" />
-                          {tr.priceTotal} {formatMoney(cost.totalCents, settings.currency)}
-                        </span>
-                        {cost.ingredientsCents > 0 && cost.laborCents > 0 && (
-                          <span className="text-stone-600">
-                            {tr.priceIngredients} {formatMoney(cost.ingredientsCents, settings.currency)}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {r.owner?.display_name && (
-                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-600">
-                        <Avatar
-                          name={r.owner.display_name}
-                          url={r.owner.avatar_url}
-                          className="h-4 w-4 text-[9px]"
-                        />
-                        <span className="truncate" dir="auto">
-                          {tr.byName(r.owner.display_name)}
-                        </span>
-                      </div>
-                    )}
-                    {loc.tags.length > 0 && (
-                      <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
-                        {loc.tags.slice(0, 3).map((tg) => (
-                          <span
-                            key={tg}
-                            className="rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700"
-                            dir="auto"
-                          >
-                            {tg}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* A new key when the Favorites tab is opened or left, so the choices start fresh. */}
+      <RecipeBrowser
+        key={favOnly ? "fav" : "all"}
+        cards={cards}
+        lang={lang}
+        initial={initial}
+        favOnly={favOnly}
+      />
     </div>
   );
 }

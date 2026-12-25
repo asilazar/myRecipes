@@ -3,6 +3,7 @@ import type { Ingredient, RecipeIngredient } from "@/lib/ingredients";
 import CostedItemsEditor from "./CostedItemsEditor";
 import PhotoInput from "./PhotoInput";
 import { t, type Lang } from "@/lib/i18n";
+import { CATEGORIES } from "@/lib/categories";
 
 type Props = {
   action: (formData: FormData) => void | Promise<void>;
@@ -133,6 +134,17 @@ export default function RecipeForm({
           dir="auto"
           placeholder={tr.recipeNotesPlaceholder}
         />
+      </Field>
+
+      <Field label={tr.category}>
+        <select name="category" defaultValue={initial?.category ?? ""} className="input">
+          <option value="">{tr.noCategory}</option>
+          {CATEGORIES.map((c) => (
+            <option key={c.key} value={c.key}>
+              {he ? c.he : c.en}
+            </option>
+          ))}
+        </select>
       </Field>
 
       <Field label={tr.photo}>

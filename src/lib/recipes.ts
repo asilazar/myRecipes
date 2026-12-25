@@ -14,6 +14,7 @@ export type Recipe = {
   servings: number | null;
   cook_time_minutes: number | null;
   tags: string[];
+  category: string | null;
   photo_path: string | null;
   is_favorite: boolean;
   owner_id: string | null;
@@ -47,6 +48,7 @@ export type RecipeInput = {
   servings: number | null;
   cook_time_minutes: number | null;
   tags: string[];
+  category: string | null;
   photo_path: string | null;
   is_favorite: boolean;
 };
