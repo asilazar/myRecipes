@@ -41,6 +41,7 @@ export function privacyPolicy(lang: Lang): LegalDoc {
             "עוגיות התחברות, שמשאירות אתכם מחוברים.",
             "עוגיות שזוכרות את השפה ואת יחידות המידה שבחרתם.",
             "במצב בישול, השלב שבו אתם נמצאים נשמר בדפדפן שלכם בלבד (localStorage), כדי שתוכלו לחזור אליו.",
+            "אם הדלקתם את האפשרות \"מסך דלוק\", הבחירה הזו נשמרת בדפדפן שלכם בלבד (localStorage).",
           ],
         },
         {
@@ -148,6 +149,7 @@ export function privacyPolicy(lang: Lang): LegalDoc {
           "Sign-in cookies, which keep you signed in.",
           "Cookies that remember the language and units you chose.",
           "In cooking mode, the step you're on is saved only in your own browser (localStorage), so you can come back to it.",
+          "If you use \"Screen on\", that choice is saved only in your own browser (localStorage).",
         ],
       },
       {

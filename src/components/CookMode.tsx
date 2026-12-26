@@ -7,6 +7,7 @@ import { dirOf, t, type Lang } from "@/lib/i18n";
 import { scaleLine, UNITS_COOKIE, type UnitSystem } from "@/lib/scale";
 import { findStepTimes, formatClock, type StepTime } from "@/lib/timers";
 import { headingOf } from "@/lib/recipes";
+import { useScreenOnChoice, useWakeLock } from "@/lib/useWakeLock";
 
 type TimerState = "running" | "paused" | "ringing";
 
@@ -84,7 +85,6 @@ export default function CookMode({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [customMin, setCustomMin] = useState(5);
   const [customOpen, setCustomOpen] = useState(false);
-  const [screenOn, setScreenOn] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   const stepTimes = useMemo(() => steps.map((s) => findStepTimes(s)), [steps]);
@@ -270,34 +270,10 @@ export default function CookMode({
 
   // ---- Keep the screen on --------------------------------------------------
 
-  useEffect(() => {
-    type Sentinel = { release: () => Promise<void> };
-    const wl = (navigator as unknown as {
-      wakeLock?: { request: (type: "screen") => Promise<Sentinel> };
-    }).wakeLock;
-    if (!wl) return;
-    let sentinel: Sentinel | null = null;
-    let stopped = false;
-    const request = async () => {
-      try {
-        sentinel = await wl.request("screen");
-        if (stopped) void sentinel.release();
-        else setScreenOn(true);
-      } catch {
-        setScreenOn(false);
-      }
-    };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void request();
-    };
-    void request();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stopped = true;
-      document.removeEventListener("visibilitychange", onVisible);
-      void sentinel?.release().catch(() => {});
-    };
-  }, []);
+  // On by default while cooking. The cook can turn it off at the bottom, and
+  // the choice is shared with the switch on the recipe page.
+  const [screenWanted, setScreenWanted] = useScreenOnChoice(true);
+  const wake = useWakeLock(screenWanted);
 
   // ---- Moving between steps ------------------------------------------------
 
@@ -797,10 +773,36 @@ export default function CookMode({
               </Link>
             )}
           </div>
-          <p className="pb-2 text-center text-[11px] text-stone-600">
-            {screenOn ? `${tr.cookScreenOn} ` : ""}
-            {timers.length > 0 ? tr.cookKeepOpen : ""}
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-2 text-center text-[11px] text-stone-600">
+            {wake !== "unsupported" && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={screenWanted}
+                onClick={() => setScreenWanted(!screenWanted)}
+                title={tr.screenOnHelp}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${
+                  screenWanted ? "bg-amber-100 text-amber-900 ring-amber-300" : "bg-white text-stone-700 ring-stone-300"
+                }`}
+              >
+                <Icon name={screenWanted ? "sun" : "moon"} className="h-3.5 w-3.5" />
+                {tr.screenOn}
+                <span
+                  aria-hidden="true"
+                  className={`relative inline-block h-4 w-7 rounded-full ${screenWanted ? "bg-amber-500" : "bg-stone-300"}`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow ${
+                      screenWanted ? "end-0.5" : "start-0.5"
+                    }`}
+                  />
+                </span>
+              </button>
+            )}
+            {wake === "on" && <span>{tr.cookScreenOn}</span>}
+            {wake === "failed" && <span>{tr.screenOnFailed}</span>}
+            {timers.length > 0 && <span>{tr.cookKeepOpen}</span>}
+          </div>
         </div>
       </div>
 

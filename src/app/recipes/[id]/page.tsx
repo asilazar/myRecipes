@@ -27,6 +27,7 @@ import { ingredientName, t, unitLabel } from "@/lib/i18n";
 import Icon from "@/components/Icon";
 import IngredientsCard from "@/components/IngredientsCard";
 import PrintButton from "@/components/PrintButton";
+import ScreenOnToggle from "@/components/ScreenOnToggle";
 import RecipeNotes from "@/components/RecipeNotes";
 import { getUnits } from "@/lib/units";
 import { recipeCost } from "@/lib/cost";
@@ -238,6 +239,15 @@ export default async function RecipeDetailPage({
             label={tr.print}
             title={tr.printRecipe}
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white px-5 py-3 text-base font-medium text-stone-800 hover:bg-stone-50 md:inline-flex md:w-auto md:rounded-full md:py-2.5 md:text-sm"
+          />
+          <ScreenOnToggle
+            labels={{
+              screenOn: tr.screenOn,
+              screenOnHelp: tr.screenOnHelp,
+              screenOnActive: tr.screenOnActive,
+              screenOnUnsupported: tr.screenOnUnsupported,
+              screenOnFailed: tr.screenOnFailed,
+            }}
           />
         </div>
 
